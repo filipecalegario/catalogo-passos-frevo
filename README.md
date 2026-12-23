@@ -1,0 +1,57 @@
+# Passos do frevo
+
+Catálogo visual dos passos de frevo do Recife: uma grade com 122 passos e manejos de sombrinha, cada um com um pictograma tirado do nome, e alguns passos dançados por um manequim 3D articulado, com esqueleto visível, sombrinha, câmera livre e as fontes de cada passo.
+
+Página: https://filipecalegario.github.io/catalogo-passos-frevo/
+
+## Quem fez o quê
+
+O conteúdo não é de Filipe Calegario. Os passos, os nomes, a numeração, os vídeos e as descrições são de:
+
+- **Júnior Viégas**, criador da série [Frevo Online](https://www.youtube.com/channel/UC0D5khEg76vvEaVGpmFKbwQ) (2019), com 55 passos numerados e um vídeo de um minuto para cada. A numeração do catálogo é a dele, e o movimento das animações foi estimado por computador a partir desses vídeos.
+- **Nascimento do Passo** (Francisco do Nascimento Filho, 1936 a 2009), criador do Método Nascimento do Passo, com 40 passos básicos.
+- **Maria Goretti Rocha de Oliveira**, autora da tese [*Frevo: a Classical Brazilian Dance*](https://openresearch.surrey.ac.uk/esploro/outputs/doctoral/Frevo-a-Classical-Brazilian-Dance/99513358102346) (University of Surrey, 2003, CC BY-NC-SA 4.0), que publica a lista dos 40 passos do método, um léxico de 84 passos com tradução para o inglês e descrições em notação Laban.
+- **Ângelo Madureira**, pelos manejos de sombrinha registrados no léxico da tese.
+
+Filipe Calegario desenvolveu só a plataforma de visualização e agregação: a página, a reunião das listas num catálogo único, os pictogramas e a ferramenta que estima o movimento do boneco a partir dos vídeos. Vídeos não estão neste repositório: a página aponta para o YouTube.
+
+## Licenças
+
+- Código (`index.html`, `ferramentas/`): MIT, em `LICENSE`.
+- Dados e textos do catálogo (`passos/`, nomes, traduções, descrições, fichas) e pictogramas (`assets/icones.js`): CC BY-NC-SA 4.0, em `LICENSE-DADOS.md`, a mesma licença da tese de onde vêm o léxico e as descrições. Uso não comercial, com crédito às pessoas acima e com a mesma licença em obras derivadas.
+- Manequim (`assets/manequim.js`, `fontes/manequim/`): domínio público (CC0), de terceiros.
+
+## Abrir
+
+Abrir https://filipecalegario.github.io/catalogo-passos-frevo/ ou dar dois cliques em `index.html` (abre direto do disco, sem servidor; precisa de internet para o three.js e as fontes). Arrastar gira a câmera, a roda aproxima, espaço pausa, setas andam quadro a quadro. A faixa de baixo mostra quando cada pé está no chão e serve para pular no tempo. Por padrão o boneco repete um ciclo exato do passo; "Trecho inteiro" toca os cerca de 37 segundos do vídeo. No catálogo (painel da direita), "Lado a lado" põe um segundo boneco para comparar.
+
+Passos prontos: tesoura (21), tesoura com ponta de pé e calcanhar (22), tesoura passando (23), tesoura dupla (24), tesoura dupla passando (25) e dobradiça (31), na numeração do Frevo Online.
+
+## A grade de passos
+
+A página abre numa grade com 122 passos e manejos, reunidos de três fontes: a série Frevo Online de Júnior Viégas (55 passos, com o 6 repetido), os 40 passos do Método Nascimento do Passo e o léxico de 84 verbetes da tese de Rocha de Oliveira (2003), mais os 12 manejos de sombrinha de Ângelo Madureira registrados nesse léxico. Passo que aparece em mais de uma fonte entra uma vez, com o número da primeira. Cada quadradinho tem um pictograma tirado do nome do passo (`assets/icones.js`, desenhados para este catálogo) e sinais no canto para as variações. Os que têm animação abrem o boneco; os outros abrem a ficha com as fontes e o aviso "Animação em construção". Endereços: `#catalogo` para a grade, `#passo-<id>` para um passo, `#creditos` para os créditos.
+
+A lista unificada sai de `ferramentas/gerar_catalogo.py`, que grava `passos/catalogo.js`. Para corrigir um nome, juntar sinônimos ou ligar um passo novo à sua animação, edite as listas e `PRONTOS` nesse arquivo e rode `python3 ferramentas/gerar_catalogo.py`. Passo novo precisa também de uma entrada em `ICONE_DO_PASSO`.
+
+## Como um passo vira dado
+
+1. Baixar o vídeo de referência: `yt-dlp -f "bv*[height<=720][ext=mp4]+ba[ext=m4a]" --merge-output-format mp4 -o "videos/%(id)s.%(ext)s" <id>`
+2. Estimar a pose quadro a quadro (MediaPipe Pose Landmarker heavy, em `modelos/`): `.venv/bin/python ferramentas/extrair_pose.py videos/<id>.mp4 dados/brutos/<slug>.npz`
+3. Processar o trecho dançado (nos vídeos do Frevo Online, mais ou menos de 15,5 s a 52,5 s): `.venv/bin/python ferramentas/processar.py <slug> videos/<id>.mp4 15.5 52.5`. Preenche falhas, suaviza, fixa o comprimento dos ossos, apoia o pé mais baixo no chão, acrescenta o salto visto na imagem, acha a mão da sombrinha pela cor (gomos amarelos e vermelhos), acha o ciclo do passo (o par de quadros, de 0,7 a 4 s de distância, em que pose e velocidade mais se repetem, num trecho com movimento e com a sombrinha na mesma mão) e o emenda sem pulo, e grava `passos/<slug>.json` e `passos/<slug>.js`.
+4. Na página: acrescentar o `<script src="passos/<slug>.js">`, a ficha em `FICHAS` e o slug em `ORDEM`.
+
+Ambiente: `python3 -m venv .venv && .venv/bin/pip install mediapipe opencv-python-headless numpy scipy`; modelo em https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/latest/pose_landmarker_heavy.task. Vídeos, modelo, venv, dados brutos e o PDF da tese ficam fora do git.
+
+## Fontes
+
+- `fontes/frevo-online-videos.txt`: os 55 vídeos da série Frevo Online com seus códigos.
+- `referencias/LEIA.md`: índice comentado de trabalhos sobre Labanotation, captura de movimento a partir de vídeo, bases de dados de dança e pesquisas sobre frevo.
+- `fontes/surrey/Rocha-de-Oliveira-2003-Frevo-a-Classical-Brazilian-Dance.pdf` (fora do git, baixar do link): tese de Maria Goretti Rocha de Oliveira (University of Surrey, 2003, acesso aberto, CC BY-NC-SA 4.0), baixada de https://openresearch.surrey.ac.uk/esploro/outputs/doctoral/Frevo-a-Classical-Brazilian-Dance/99513358102346 . Traz os 40 passos do método de Nascimento do Passo (p. 231), um léxico de 84 passos (p. 449 a 452) e cinetogramas Laban. Texto extraído em `fontes/surrey/tese.txt` (OCR com erros).
+
+## O manequim
+
+O corpo é o "3D Male Base (Rigged)", manequim liso e sem rosto de orange-juice-games, mantido por BoQsc em https://github.com/BoQsc/Godot-Male-Base-Mesh, em domínio público (CC0; cópia do GLB e da licença em `fontes/manequim/`). Está embutido em `assets/manequim.js` (base64, cerca de 125 KB) para a página abrir direto do disco. O esqueleto dele segue o padrão Rigify do Blender; `adaptarRigify()` no `index.html` gira o modelo para olhar para +z, dá aos ossos os nomes do Mixamo que o resto do código usa e cria as pontas da cabeça e dos pés. Ele substituiu o Y Bot da Mixamo, cuja licença não permite redistribuir o arquivo; numa cópia local que tenha `assets/ybot.js`, `index.html?manequim=ybot` ainda usa o Y Bot. Os dados não desenham o corpo: cada osso do manequim é girado para apontar para onde aponta o osso do passista (quadril, coluna em três partes, cabeça, braços, mãos, pernas e pés), com o joelho e o cotovelo orientados pelo plano do membro. O manequim é escalado pela perna do passista e apoiado no chão pela sola. A pele é pintada pelo peso dos ossos: lado direito do passista em vermelho, esquerdo em azul.
+
+## Limites conhecidos
+
+A pose vem de uma câmera só: a profundidade é aproximada e os giros (parafuso, corrupio) devem sair piores. A orientação da sombrinha só é conhecida no plano da tela; a inclinação para a câmera é suposta. No modo "Trecho inteiro" há um salto na emenda; no modo ciclo, a emenda ficou menor que o movimento normal entre dois quadros.

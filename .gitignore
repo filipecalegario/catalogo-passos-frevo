@@ -1,0 +1,8 @@
+videos/
+.venv/
+modelos/
+__pycache__/
+dados/brutos/
+fontes/surrey/*.pdf
+fontes/surrey/tese.txt
+referencias/**/*.pdf

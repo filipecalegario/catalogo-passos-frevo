@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passos do frevo</title>
+<meta name="claude:search" content="Catálogo de passos de frevo em grade de quadradinhos, cada um com um pictograma tirado do nome do passo e o número da fonte, como uma tabela periódica leve. Os passos com animação abrem um manequim 3D dançando, com câmera livre, sombrinha e pegadas; os outros abrem uma ficha com as fontes. Tem filtros por fonte, busca e uma faixa de créditos em destaque.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --amarelo: #F2B705;
+    --vermelho: #C8102E;
+    --verde: #00843D;
+    --azul: #0057B8;
+    --letreiro: "Big Shoulders Display", "Arial Narrow", sans-serif;
+    --texto: "Literata", Georgia, serif;
+  }
+  /* Temas do casario do Bairro do Recife: céu do palco, chão, painel, tinta. */
+  body, body[data-tema="meio-dia"] {
+    --ceu-alto: #3FB8E0; --ceu-baixo: #CDEFF3; --chao: #F4CF4E;
+    --fundo: #F1FAF8; --painel: #9EDDD0; --tinta: #12324A; --linha: rgba(18,50,74,.28);
+  }
+  body[data-tema="fim-de-tarde"] {
+    --ceu-alto: #F59A86; --ceu-baixo: #FFE2B9; --chao: #EFA3B5;
+    --fundo: #FFF2EC; --painel: #F6D36B; --tinta: #3B1D45; --linha: rgba(59,29,69,.28);
+  }
+  body[data-tema="manha"] {
+    --ceu-alto: #8FD3F2; --ceu-baixo: #F2FAFC; --chao: #E7EEEC;
+    --fundo: #F4F8F7; --painel: #8FD6E8; --tinta: #0E2C52; --linha: rgba(14,44,82,.28);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--fundo); color: var(--tinta); font-family: var(--texto); }
+  body { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; grid-template-rows: minmax(0, 1fr) auto; height: 100vh; overflow: hidden; }
+
+  #palco { grid-column: 1; grid-row: 1; position: relative; min-height: 0; background: linear-gradient(var(--ceu-alto), var(--ceu-baixo) 35%); }
+  #palco canvas { display: block; width: 100%; height: 100%; outline: none; }
+
+  .letreiro { position: absolute; left: 1.5rem; top: 1rem; pointer-events: none; max-width: calc(100% - 22rem); }
+  .letreiro h1 { font-family: var(--letreiro); font-weight: 900; font-size: clamp(3.5rem, 10vw, 9rem); line-height: .82; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+  .letreiro.comparando h1 { font-size: clamp(2.2rem, 5vw, 4.6rem); line-height: .9; }
+  .letreiro h1 .contra { display: block; color: transparent; -webkit-text-stroke: 2px var(--tinta); }
+  .letreiro p { margin: .5rem 0 0; font-size: .95rem; }
+
+  .rotulo3d { position: absolute; transform: translate(-50%, 0); font-family: var(--letreiro); font-weight: 700; font-size: 1.25rem; pointer-events: none; white-space: nowrap; }
+
+  .vistas button, .modos button, .velocidades button, .laco button, .catalogo button {
+    font: 600 .9rem var(--texto); color: var(--tinta); background: transparent;
+    border: 2px solid var(--tinta); border-radius: 999px; padding: .35rem .9rem; cursor: pointer;
+  }
+  button[aria-pressed="true"] { background: var(--tinta); color: var(--fundo); }
+  button:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+
+  .vistas { position: absolute; right: 1rem; top: 1rem; display: flex; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; }
+  .modos { position: absolute; right: 1rem; bottom: 1rem; display: flex; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; }
+  .legenda { position: absolute; right: 1rem; top: 3.6rem; font-size: .85rem; text-align: right; line-height: 1.6; }
+  .legenda span { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; vertical-align: -1px; margin-left: .35rem; }
+
+  aside { grid-column: 2; grid-row: 1 / span 2; border-left: 2px solid var(--tinta); padding: 1.4rem 1.4rem 2rem; overflow-y: auto; background: var(--painel); }
+  aside h2 { font-family: var(--letreiro); font-weight: 700; font-size: 1.7rem; margin: 1.8rem 0 .4rem; line-height: 1; }
+  aside h2:first-child { margin-top: 0; }
+  aside h3 { font-size: .95rem; margin: 1rem 0 .3rem; }
+  aside p { font-size: .95rem; line-height: 1.55; margin: .5rem 0; }
+  aside a { color: var(--tinta); }
+  .fonte { font-size: .82rem; }
+  .aviso { border: 2px solid var(--vermelho); padding: .7rem .8rem; font-size: .85rem; margin-top: 1.6rem; }
+
+  .catalogo { list-style: none; padding: 0; margin: .4rem 0 0; }
+  .catalogo li { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; align-items: center; gap: .4rem; padding: .3rem 0; border-bottom: 1px solid var(--linha); }
+  .catalogo .num { font-family: var(--letreiro); font-weight: 700; font-size: 1.2rem; }
+  .catalogo .nome { all: unset; cursor: pointer; font-size: .95rem; line-height: 1.25; }
+  .catalogo .nome:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+  .catalogo li.atual .nome { font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .catalogo button.lado { font-size: .75rem; padding: .15rem .55rem; }
+  .temas { display: flex; gap: .35rem; flex-wrap: wrap; margin: 0 0 1.2rem; }
+  .temas button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; font-size: .82rem; padding: .2rem .6rem .2rem .25rem; border: 2px solid var(--tinta); border-radius: 999px; }
+  .temas button[aria-pressed="true"] { background: var(--tinta); color: var(--fundo); }
+  .temas button:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+  .temas i { width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 1.5px solid var(--tinta); }
+  .catalogo .grupo { display: block; border: 0; font-size: .8rem; padding-top: .8rem; }
+
+  footer { grid-column: 1; grid-row: 2; border-top: 2px solid var(--tinta); padding: .6rem 1.5rem .8rem; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1rem; align-items: center; }
+  #tocar { width: 3rem; height: 3rem; border-radius: 50%; border: 2px solid var(--tinta); background: var(--tinta); color: var(--fundo); font-size: 1.1rem; cursor: pointer; }
+  .partitura canvas { width: 100%; height: 64px; display: block; cursor: pointer; }
+  .comandos { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  .velocidades, .laco { display: flex; gap: .3rem; }
+  .velocidades button, .laco button { padding: .25rem .6rem; font-size: .8rem; }
+  #tempo { font-variant-numeric: tabular-nums; font-size: .85rem; min-width: 4.5rem; text-align: right; }
+
+
+  /* ---------- Visão geral: a grade de passos ---------- */
+  .grade { position: fixed; inset: 0; z-index: 30; overflow-y: auto; background: var(--fundo); }
+  .grade[hidden] { display: none; }
+  .g-topo { background: linear-gradient(var(--ceu-alto), var(--ceu-baixo)); padding: 1.6rem clamp(1rem, 4vw, 3rem) 1.4rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: end; }
+  .g-topo h1 { font-family: var(--letreiro); font-weight: 900; font-size: clamp(3rem, 9vw, 7.5rem); line-height: .85; margin: 0; }
+  .g-topo p { margin: .6rem 0 0; font-size: 1.02rem; max-width: 46rem; line-height: 1.5; }
+  .g-topo .temas { margin: 0; justify-content: flex-end; }
+  .creditos { background: var(--tinta); color: var(--fundo); padding: 1.4rem clamp(1rem, 4vw, 3rem) 1.6rem; }
+  .creditos h2 { font-family: var(--letreiro); font-weight: 900; font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 0 0 .6rem; line-height: 1; }
+  .creditos .destaque { font-size: 1.08rem; line-height: 1.5; max-width: 60rem; margin: 0 0 1rem; }
+  .creditos ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .9rem 1.6rem; list-style: none; padding: 0; margin: 0; }
+  .creditos li { font-size: .92rem; line-height: 1.5; border-top: 2px solid var(--painel); padding-top: .5rem; }
+  .creditos li b { display: block; font-size: 1rem; }
+  .creditos a { color: inherit; }
+  .filtros { position: sticky; top: 0; z-index: 2; background: var(--fundo); border-bottom: 2px solid var(--tinta); padding: .7rem clamp(1rem, 4vw, 3rem); display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
+  .filtros button { font: 600 .85rem var(--texto); color: var(--tinta); background: transparent; border: 2px solid var(--tinta); border-radius: 999px; padding: .35rem .8rem; cursor: pointer; min-height: 2.5rem; }
+  .filtros input { font: 1rem var(--texto); color: var(--tinta); background: transparent; border: 2px solid var(--tinta); border-radius: 999px; padding: .4rem .9rem; min-height: 2.5rem; margin-left: auto; width: min(16rem, 100%); }
+  .filtros input:focus-visible, .filtros button:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+  #contagem { font-size: .85rem; width: 100%; }
+  .g-corpo { padding: .4rem clamp(1rem, 4vw, 3rem) 2rem; }
+  .g-grupo h2 { font-family: var(--letreiro); font-weight: 700; font-size: 1.9rem; margin: 1.6rem 0 .1rem; line-height: 1; }
+  .g-grupo > p { margin: 0 0 .8rem; font-size: .92rem; max-width: 50rem; }
+  .ladrilhos { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.4rem, 1fr)); gap: .5rem; }
+  .ladrilho { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: .2rem; aspect-ratio: 1 / 1.08; padding: .45rem .4rem .5rem; border: 2px solid var(--linha); border-radius: 6px; background: color-mix(in srgb, var(--painel) 22%, var(--fundo)); color: var(--tinta); text-decoration: none; }
+  .ladrilho:hover { border-color: var(--tinta); }
+  .ladrilho:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+  .ladrilho.anima { background: var(--painel); border-color: var(--tinta); }
+  .ladrilho .n { position: absolute; left: .45rem; top: .3rem; font-family: var(--letreiro); font-weight: 700; font-size: 1.15rem; line-height: 1; }
+  .ladrilho .sinais { position: absolute; right: .35rem; top: .35rem; display: flex; gap: 2px; color: var(--vermelho); }
+  .ladrilho svg.ic { width: 52%; flex: 1 1 auto; min-height: 0; margin-top: 1.1rem; }
+  .ladrilho .t { font-size: .8rem; line-height: 1.15; font-weight: 600; overflow-wrap: anywhere; }
+  .ladrilho .play { width: .7rem; height: .7rem; margin-left: .3rem; vertical-align: .05em; color: var(--vermelho); }
+  .ladrilho .duv { color: var(--vermelho); }
+  .g-legenda { padding: 0 clamp(1rem, 4vw, 3rem) 2.4rem; font-size: .88rem; max-width: 62rem; line-height: 1.55; }
+  .voltar { font: 600 .9rem var(--texto); color: var(--fundo) !important; background: var(--tinta) !important; border: 2px solid var(--tinta); border-radius: 999px; padding: .35rem .9rem; cursor: pointer; text-decoration: none; }
+  #semanimacao { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; padding: 8rem 1.5rem 2rem; gap: .6rem; }
+  #semanimacao[hidden] { display: none; }
+  #semanimacao svg { width: min(15rem, 40vw); color: var(--tinta); }
+  #semanimacao p { margin: 0; max-width: 28rem; line-height: 1.5; }
+  #semanimacao .selo { font-weight: 600; border: 2px dashed var(--tinta); border-radius: 999px; padding: .3rem 1rem; }
+  body.sem-anim footer > * { visibility: hidden; }
+  body.sem-anim .modos, body.sem-anim .legenda, body.sem-anim .vistas button[data-vista] { display: none; }
+  .fontes-passo { list-style: none; padding: 0; margin: .4rem 0; }
+  .fontes-passo li { font-size: .92rem; line-height: 1.5; padding: .35rem 0; border-bottom: 1px solid var(--linha); }
+  .credito-curto { border: 2px solid var(--tinta); padding: .7rem .8rem; font-size: .85rem; margin-top: 1.6rem; line-height: 1.5; }
+  .marca-danca { font-size: .72rem; font-weight: 600; background: var(--tinta); color: var(--fundo); border-radius: 999px; padding: .02rem .4rem; margin-left: .3rem; vertical-align: .1em; }
+  @media (max-width: 700px) { .filtros { position: static; } .ladrilhos { grid-template-columns: repeat(auto-fill, minmax(6.1rem, 1fr)); gap: .35rem; } .ladrilho .t { font-size: .72rem; } .g-topo { grid-template-columns: 1fr; } .g-topo .temas { justify-content: flex-start; } .filtros input { margin-left: 0; width: 100%; } }
+  @media (prefers-reduced-motion: no-preference) { .ladrilho { transition: border-color .15s; } }
+
+  @media (max-width: 900px) {
+    body { grid-template-columns: 1fr; grid-template-rows: 70vh auto auto; height: auto; overflow: auto; }
+    aside { grid-column: 1; grid-row: 3; border-left: 0; border-top: 2px solid var(--tinta); }
+    footer { grid-row: 2; grid-template-columns: auto 1fr; }
+    .comandos { grid-column: 1 / -1; justify-content: flex-start; }
+    .legenda { display: none; }
+    .letreiro { max-width: 100%; }
+    .vistas { top: auto; bottom: 3.7rem; }
+  }
+</style>
+<script src="assets/manequim.js"></script>
+<script src="assets/icones.js"></script>
+<script src="passos/catalogo.js"></script>
+<script src="passos/tesoura.js"></script>
+<script src="passos/tesoura-ponta-calcanhar.js"></script>
+<script src="passos/tesoura-passando.js"></script>
+<script src="passos/tesoura-dupla.js"></script>
+<script src="passos/tesoura-dupla-passando.js"></script>
+<script src="passos/dobradica.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<section class="grade" id="grade" aria-label="Todos os passos">
+  <header class="g-topo">
+    <div>
+      <h1>Passos do frevo</h1>
+      <p id="g-resumo">Os passos de frevo do Recife reunidos de três fontes, cada um com um ícone tirado do nome. Os que já têm animação abrem com um boneco 3D dançando; os outros abrem a ficha, com as fontes e o vídeo de referência.</p>
+    </div>
+    <div class="temas" role="group" aria-label="Cor da página">
+      <button data-tema="meio-dia"><i style="background:linear-gradient(#3FB8E0 50%,#F4CF4E 50%)"></i>Meio-dia</button>
+      <button data-tema="fim-de-tarde"><i style="background:linear-gradient(#F59A86 50%,#EFA3B5 50%)"></i>Fim de tarde</button>
+      <button data-tema="manha"><i style="background:linear-gradient(#8FD3F2 50%,#E7EEEC 50%)"></i>Manhã</button>
+    </div>
+  </header>
+  <section class="creditos" id="creditos" aria-labelledby="t-creditos">
+    <h2 id="t-creditos">Quem fez este material</h2>
+    <p class="destaque">O conteúdo deste catálogo não foi criado por Filipe Calegario. Os passos, os nomes, a numeração, os vídeos e as descrições são das pessoas listadas abaixo. Filipe desenvolveu só a plataforma de visualização e agregação: esta página, a reunião das listas num catálogo único, os ícones e a ferramenta que estima o movimento do boneco a partir dos vídeos.</p>
+    <ul>
+      <li><b>Júnior Viégas</b>Criou a série <a href="https://www.youtube.com/channel/UC0D5khEg76vvEaVGpmFKbwQ" target="_blank" rel="noopener">Frevo Online</a> (2019), com 55 passos numerados e um vídeo de um minuto para cada. A numeração do catálogo é a dele, e o movimento das animações foi estimado por computador a partir desses vídeos.</li>
+      <li><b>Nascimento do Passo</b>Francisco do Nascimento Filho (1936 a 2009) criou o Método Nascimento do Passo, que organiza o ensino do frevo em 40 passos básicos, e fundou em 1973 a escola que hoje é a Escola Municipal de Frevo Maestro Fernando Borges.</li>
+      <li><b>Maria Goretti Rocha de Oliveira</b>Na tese <a href="https://openresearch.surrey.ac.uk/esploro/outputs/doctoral/Frevo-a-Classical-Brazilian-Dance/99513358102346" target="_blank" rel="noopener"><i>Frevo: a Classical Brazilian Dance</i></a> (University of Surrey, 2003, acesso aberto, CC BY-NC-SA 4.0), publicou a lista dos 40 passos do método, um léxico de 84 passos com tradução para o inglês e as descrições em notação Laban usadas nas fichas.</li>
+      <li><b>Ângelo Madureira</b>Os manejos de sombrinha registrados no léxico da tese de Rocha de Oliveira.</li>
+      <li><b>Ferramentas de terceiros</b>manequim <a href="https://github.com/BoQsc/Godot-Male-Base-Mesh" target="_blank" rel="noopener">3D Male Base</a> (orange-juice-games, domínio público CC0), three.js, MediaPipe (Google) e as fontes Big Shoulders Display e Literata (Google Fonts).</li>
+    </ul>
+  </section>
+  <div class="filtros" role="group" aria-label="Filtrar os passos">
+    <button data-filtro="todos" aria-pressed="true">Todos</button>
+    <button data-filtro="anima" aria-pressed="false">Com animação</button>
+    <button data-filtro="fo" aria-pressed="false">Frevo Online</button>
+    <button data-filtro="mnp" aria-pressed="false">Método Nascimento do Passo</button>
+    <button data-filtro="lex" aria-pressed="false">Léxico da tese</button>
+    <button data-filtro="manejo" aria-pressed="false">Manejos de sombrinha</button>
+    <input id="busca" type="search" placeholder="Procurar passo" aria-label="Procurar passo pelo nome">
+    <span id="contagem" aria-live="polite"></span>
+  </div>
+  <div class="g-corpo" id="grupos"></div>
+  <p class="g-legenda">Como ler os números: sem letra, o número do passo na série Frevo Online; <b>M</b>, o número entre os 40 passos do Método Nascimento do Passo; <b>L</b>, o verbete no léxico da tese de Rocha de Oliveira; <b>S</b>, o manejo de sombrinha no mesmo léxico. Um passo que aparece em mais de uma fonte entra uma vez só, com o número da primeira; a ficha mostra todos. O triângulo ao lado do número marca os passos que já têm animação. Os sinais vermelhos no canto marcam variações do mesmo passo (passando, de lado, de frente, dupla, em cima, embaixo). O asterisco marca nomes lidos de uma digitalização da tese, com grafia a confirmar. Os ícones partem do nome do passo, não do movimento.</p>
+</section>
+
+<main id="palco" aria-label="Boneco dançando o passo; arraste para girar a câmera">
+  <div class="letreiro" id="letreiro">
+    <h1 id="nome">Tesoura</h1>
+    <p id="subtitulo"></p>
+  </div>
+  <div class="legenda" aria-hidden="true">
+    lado direito do passista <span style="background: var(--vermelho)"></span><br>
+    lado esquerdo do passista <span style="background: var(--azul)"></span>
+  </div>
+  <div id="semanimacao" hidden></div>
+  <div class="vistas" role="group" aria-label="Câmera">
+    <a class="voltar" href="#catalogo">Todos os passos</a>
+    <button data-vista="frente" aria-pressed="false">Frente</button>
+    <button data-vista="tres" aria-pressed="true">Três quartos</button>
+    <button data-vista="lado" aria-pressed="false">Lado</button>
+    <button data-vista="cima" aria-pressed="false">De cima</button>
+  </div>
+  <div class="modos" role="group" aria-label="O que mostrar">
+    <button data-modo="corpo" aria-pressed="true">Corpo</button>
+    <button data-modo="esqueleto" aria-pressed="true">Esqueleto</button>
+    <button data-modo="sombrinha" aria-pressed="true">Sombrinha</button>
+    <button data-modo="pegadas" aria-pressed="true">Pegadas</button>
+  </div>
+</main>
+
+<footer>
+  <button id="tocar" aria-label="Pausar">❚❚</button>
+  <div class="partitura">
+    <canvas id="partitura" aria-label="Pés no chão ao longo do tempo; clique para ir a um momento"></canvas>
+  </div>
+  <div class="comandos">
+    <div class="laco" role="group" aria-label="O que repetir">
+      <button data-laco="ciclo" aria-pressed="true">Um ciclo</button>
+      <button data-laco="trecho" aria-pressed="false">Trecho inteiro</button>
+    </div>
+    <div class="velocidades" role="group" aria-label="Velocidade">
+      <button data-vel="0.25" aria-pressed="false">¼×</button>
+      <button data-vel="0.5" aria-pressed="false">½×</button>
+      <button data-vel="1" aria-pressed="true">1×</button>
+    </div>
+    <span id="tempo">0,0 s</span>
+  </div>
+</footer>
+
+<aside>
+  <div class="temas" role="group" aria-label="Cor da página">
+    <button data-tema="meio-dia"><i style="background:linear-gradient(#3FB8E0 50%,#F4CF4E 50%)"></i>Meio-dia</button>
+    <button data-tema="fim-de-tarde"><i style="background:linear-gradient(#F59A86 50%,#EFA3B5 50%)"></i>Fim de tarde</button>
+    <button data-tema="manha"><i style="background:linear-gradient(#8FD3F2 50%,#E7EEEC 50%)"></i>Manhã</button>
+  </div>
+  <div id="ficha" aria-live="polite"></div>
+  <h2>Catálogo</h2>
+  <p class="fonte">Toque no nome para ver o passo. Nos que têm animação, “Lado a lado” põe um segundo boneco à direita, cada um repetindo o seu ciclo.</p>
+  <ul class="catalogo" id="catalogo"></ul>
+</aside>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
+
+// ---------- Fichas (as fontes de cada uma estão no campo fontes) ----------
+const TESE = "Rocha de Oliveira, Frevo: a Classical Brazilian Dance, tese, University of Surrey, 2003";
+const NAO_NO_LEXICO = "Este nome não aparece no léxico de 84 passos da tese de Rocha de Oliveira (2003), que registra outras variações da tesoura: tesoura com bailarina, tesoura com passa-passa, tesoura no ar, tesoura em retrospecto e tesourão. O tesourão é o 31º dos 40 passos básicos do método de Nascimento do Passo.";
+const FICHAS = {
+  "tesoura": {
+    nome: "Tesoura", numero: 21, video: "Sdb-w825YJA", grupo: "tesoura",
+    historia: [
+      "Talvez o nome de passo mais conhecido fora do Recife. Aparece entre os passos sistematizados por Nascimento do Passo, que a partir dos anos 1970 organizou o ensino do frevo em 40 passos básicos.",
+      "Na letra de “Revólver” (2019), Flaira Ferro lista passos tradicionais: “Ferrolho, tramela / Rojão, abre-alas / Tesoura, martelo”. O IPHAN cita esses versos no parecer de revalidação do frevo como patrimônio (2021).",
+    ],
+    como: "Na descrição em notação Laban de Rocha de Oliveira: partindo de uma segunda posição bem aberta, com o peso na meia-ponta de um pé e no calcanhar do outro, as duas pernas saem do chão juntas no contratempo e se cruzam no tempo um. Os braços acompanham as pernas: fecham junto ao corpo, como num autoabraço, quando as pernas se cruzam, e abrem quando elas abrem. No cruzamento, a cabeça e o peito olham para o chão. O nome vem das lâminas que fecham e abrem.",
+    fontes: `${TESE}, p. 266 e 267; Santos, dissertação UFPB, 2023; IPHAN, Parecer Técnico 34/2021.`,
+  },
+  "tesoura-ponta-calcanhar": {
+    nome: "Tesoura com ponta de pé e calcanhar", curto: "Tesoura c/ ponta e calcanhar", numero: 22, video: "PuWqsTM47yE", grupo: "tesoura",
+    historia: ["Variação da tesoura que junta a ela a ponta de pé e calcanhar, primeiro passo da série Frevo Online e 17º dos 40 passos básicos do método de Nascimento do Passo.", NAO_NO_LEXICO],
+    fontes: `Série Frevo Online (Júnior Viégas, 2019); ${TESE}, p. 231 e 449 a 452.`,
+  },
+  "tesoura-passando": {
+    nome: "Tesoura passando", numero: 23, video: "1qt_jkxqNgo", grupo: "tesoura",
+    historia: ["Na série Frevo Online, os passos com “passando” no nome vêm logo depois do passo de base: pernada e pernada passando, tesoura e tesoura passando, tramela de lado e tramela de lado passando.", NAO_NO_LEXICO],
+    fontes: `Série Frevo Online (Júnior Viégas, 2019); ${TESE}, p. 449 a 452.`,
+  },
+  "tesoura-dupla": {
+    nome: "Tesoura dupla", numero: 24, video: "Di9Wq3Lvs6c", grupo: "tesoura",
+    historia: ["Variação da tesoura na série Frevo Online.", NAO_NO_LEXICO],
+    fontes: `Série Frevo Online (Júnior Viégas, 2019); ${TESE}, p. 449 a 452.`,
+  },
+  "tesoura-dupla-passando": {
+    nome: "Tesoura dupla passando", numero: 25, video: "C8WezrgCUuk", grupo: "tesoura",
+    historia: ["Fecha a família da tesoura na série Frevo Online, a maior sequência de variações de um mesmo passo na série (do 21 ao 25).", NAO_NO_LEXICO],
+    fontes: `Série Frevo Online (Júnior Viégas, 2019); ${TESE}, p. 449 a 452.`,
+  },
+  "dobradica": {
+    nome: "Dobradiça", numero: 31, video: "5Dh8JoEPt3U", grupo: "outros",
+    historia: [
+      "O nome de passo mais antigo com registro escrito que encontramos. Em 1909, o Jornal Pequeno elogiava a marcha “Frevo da Torre” como “um verdadeiro sucesso em marchas de dobradices”; em 1910, anunciava que “as dobradices estão azeitadas, prontinhas para o passo do candomblé”. Nos anos seguintes, as dobradices viraram dobradiças.",
+    ],
+    como: "Na descrição de Rocha de Oliveira: o peso passa dos dois calcanhares para as duas meias-pontas, ao mesmo tempo e alternadamente, como as duas folhas de uma dobradiça. Pode ser feita com os pés paralelos e juntos ou um pouco afastados, na linha do quadril. A chã de barriguinha deriva dela, com o mesmo trabalho de pés.",
+    fontes: `${TESE}, p. 267, 268 e 282; Lima, em Ao compasso do frevo!, Fundaj, 2022, p. 22 e 23 (citando o Jornal Pequeno).`,
+  },
+};
+const ORDEM = ["tesoura", "tesoura-ponta-calcanhar", "tesoura-passando", "tesoura-dupla", "tesoura-dupla-passando", "dobradica"];
+
+// ---------- Cena ----------
+const COR = {
+  kraft: 0xCDBB98, chao: 0xBFA982, nanquim: 0x231C15,
+  amarelo: 0xF2B705, vermelho: 0xC8102E, verde: 0x00843D, azul: 0x0057B8, pele: 0xE9DCC3,
+};
+const palco = document.getElementById("palco");
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+palco.prepend(renderer.domElement);
+
+const cena = new THREE.Scene();
+// Sem fundo na cena: o céu é o degradê do CSS atrás do canvas. A névoa leva o chão até a cor do horizonte.
+cena.fog = new THREE.Fog(0xffffff, 7, 16);
+
+const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 50);
+const controles = new OrbitControls(camera, renderer.domElement);
+controles.enableDamping = true;
+controles.target.set(0, 0.97, 0);
+controles.minDistance = 1.2;
+controles.maxDistance = 10;
+controles.maxPolarAngle = Math.PI * 0.495;
+
+const hemi = new THREE.HemisphereLight(0xFFF6E5, 0x8C7A5A, 1.6);
+cena.add(hemi);
+const sol = new THREE.DirectionalLight(0xFFFFFF, 2.2);
+sol.position.set(2.5, 5, 3);
+sol.castShadow = true;
+sol.shadow.mapSize.set(2048, 2048);
+Object.assign(sol.shadow.camera, { left: -3.5, right: 3.5, top: 3.5, bottom: -3.5, near: 0.5, far: 14 });
+sol.shadow.radius = 4;
+cena.add(sol);
+// Luz de recorte por trás: desenha a silhueta do manequim contra o fundo.
+const recorte = new THREE.DirectionalLight(0xFFE7C2, 1.4);
+recorte.position.set(-2, 2.5, -3.5);
+cena.add(recorte);
+
+const chao = new THREE.Mesh(new THREE.CircleGeometry(30, 96), new THREE.MeshStandardMaterial({ color: COR.chao, roughness: 1 }));
+chao.rotation.x = -Math.PI / 2;
+chao.receiveShadow = true;
+cena.add(chao);
+const linhaMat = new THREE.LineBasicMaterial({ color: COR.nanquim, transparent: true, opacity: 0.35 });
+function terreiro(x) {
+  const g = new THREE.Group();
+  const anel = new THREE.BufferGeometry().setFromPoints(
+    Array.from({ length: 129 }, (_, i) => { const a = (i / 128) * Math.PI * 2; return new THREE.Vector3(Math.cos(a) * 0.8, 0.002, Math.sin(a) * 0.8); })
+  );
+  g.add(new THREE.Line(anel, linhaMat));
+  g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(-0.15, 0.002, 0), new THREE.Vector3(0.15, 0.002, 0),
+    new THREE.Vector3(0, 0.002, -0.15), new THREE.Vector3(0, 0.002, 0.15),
+  ]), linhaMat));
+  g.position.x = x;
+  cena.add(g);
+  return g;
+}
+
+// ---------- Tema ----------
+let TINTA = "#12324A", LINHA = "rgba(18,50,74,.35)";
+function aplicarTema(nome) {
+  document.body.dataset.tema = nome;
+  const css = getComputedStyle(document.body);
+  const v = (n) => css.getPropertyValue(n).trim();
+  TINTA = v("--tinta");
+  LINHA = v("--linha");
+  cena.fog.color.set(v("--ceu-baixo"));
+  chao.material.color.set(v("--chao"));
+  hemi.color.set(v("--ceu-baixo"));
+  hemi.groundColor.set(v("--chao")).multiplyScalar(0.6);
+  for (const m of [linhaMat, matJunta, matOsso, matNariz]) m.color.set(TINTA);
+  if (typeof matAneis !== "undefined") matAneis.color.set(TINTA).lerp(new THREE.Color(v("--painel")), 0.45);
+  document.querySelectorAll(".temas button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.tema === nome));
+  try { localStorage.setItem("frevo-tema", nome); } catch {}
+}
+document.querySelectorAll(".temas button").forEach((b) => b.addEventListener("click", () => aplicarTema(b.dataset.tema)));
+
+// ---------- Manequim ----------
+// O corpo é um manequim de licença CC0 (assets/manequim.js), com pele contínua e
+// esqueleto interno. Com ?manequim=ybot, usa o Y Bot da Mixamo, se assets/ybot.js existir (só local). A pose dos dados não vira cilindros: cada osso do manequim é
+// girado para apontar para onde o osso correspondente do passista aponta.
+const matJunta = new THREE.MeshBasicMaterial({ color: COR.nanquim, depthTest: false, transparent: true, opacity: 0.7 });
+const matOsso = new THREE.LineBasicMaterial({ color: COR.nanquim, depthTest: false, transparent: true, opacity: 0.55 });
+var matAneis = new THREE.MeshStandardMaterial({ color: 0x8A765C, roughness: 0.55 });
+const matPele = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.48, metalness: 0 });
+const matNariz = new THREE.MeshStandardMaterial({ color: COR.nanquim });
+const cima = new THREE.Vector3(0, 1, 0);
+
+// O manequim CC0 tem esqueleto no padrão Rigify do Blender, olha para +x e tem os braços
+// abaixados. Aqui ele é girado para olhar para +z, como o Y Bot, os ossos ganham os nomes
+// do Mixamo que o resto do código usa, e as pontas (topo da cabeça, ponta do pé) viram
+// ossos extras, porque o glTF guarda só o começo de cada osso.
+const RIGIFY = {
+  spine: "Hips", spine001: "Spine", spine002: "Spine1", spine003: "Spine2", spine004: "Neck", spine005: "Head",
+  ...Object.fromEntries([["L", "Left"], ["R", "Right"]].flatMap(([l, L]) => [
+    [`shoulder${l}`, `${L}Shoulder`], [`upper_arm${l}`, `${L}Arm`], [`forearm${l}`, `${L}ForeArm`], [`hand${l}`, `${L}Hand`],
+    [`f_middle01${l}`, `${L}HandMiddle1`], [`f_index01${l}`, `${L}HandIndex1`], [`f_pinky01${l}`, `${L}HandPinky1`],
+    [`thigh${l}`, `${L}UpLeg`], [`shin${l}`, `${L}Leg`], [`foot${l}`, `${L}Foot`], [`toe${l}`, `${L}ToeBase`],
+  ])),
+};
+function adaptarRigify(cena) {
+  cena.updateMatrixWorld(true);
+  const por = {};
+  cena.traverse((o) => { if (o.isBone) por[o.name] = o; });
+  const ponta = (pai, nome, x, y, z) => {
+    const b = new THREE.Bone();
+    b.name = nome;
+    pai.add(b);
+    b.position.copy(pai.worldToLocal(new THREE.Vector3(x, y, z)));
+  };
+  ponta(por.spine005, "HeadTop_End", -0.005, 0.945, 0);
+  ponta(por.toeL, "LeftToe_End", 0.16, -0.99, -0.068);
+  ponta(por.toeR, "RightToe_End", 0.16, -0.99, 0.068);
+  for (const [de, para] of Object.entries(RIGIFY)) por[de].name = "mixamorig" + para;
+  cena.rotation.y = -Math.PI / 2;
+  cena.position.y = 0.997; // a sola no zero, como no Y Bot
+  cena.updateMatrixWorld(true);
+}
+const usarYbot = new URLSearchParams(location.search).get("manequim") === "ybot";
+if (usarYbot && !window.MODELO_YBOT) await new Promise((ok) => {
+  const sc = document.createElement("script");
+  sc.src = "assets/ybot.js";
+  sc.onload = sc.onerror = ok;
+  document.head.append(sc);
+});
+
+async function carregarModelo() {
+  const ybot = usarYbot && window.MODELO_YBOT;
+  const bin = Uint8Array.from(atob(ybot ? window.MODELO_YBOT : window.MODELO_MANEQUIM), (c) => c.charCodeAt(0)).buffer;
+  const gltf = await new GLTFLoader().parseAsync(bin, "");
+  const cenaModelo = gltf.scene;
+  if (!ybot) adaptarRigify(cenaModelo);
+  // Pinta a pele pelo peso de cada osso: lado direito do passista em vermelho,
+  // esquerdo em azul, tronco e cabeça neutros, com passagem suave entre eles.
+  cenaModelo.traverse((o) => {
+    if (!o.isSkinnedMesh) return;
+    o.castShadow = true;
+    o.frustumCulled = false;
+    if (/Joints/i.test(o.name)) { o.material = matAneis; return; }
+    const neutro_ = (n) => /Shoulder|shoulder|pelvis/.test(n);
+    const ossos = o.skeleton.bones.map((b) => (neutro_(b.name) ? 0 : /Left|L$/.test(b.name) ? 1 : /Right|R$/.test(b.name) ? -1 : 0));
+    const g = o.geometry;
+    const idx = g.attributes.skinIndex, pes = g.attributes.skinWeight;
+    const cores = new Float32Array(idx.count * 3);
+    const neutro = new THREE.Color(COR.pele), esq = new THREE.Color(COR.azul), dir = new THREE.Color(COR.vermelho), c = new THREE.Color();
+    for (let v = 0; v < idx.count; v++) {
+      let lado = 0;
+      for (let k = 0; k < 4; k++) lado += ossos[idx.getComponent(v, k)] * pes.getComponent(v, k);
+      const t = Math.min(Math.abs(lado), 1);
+      c.copy(neutro).lerp(lado > 0 ? esq : dir, t * t * (3 - 2 * t) * 0.88);
+      cores.set([c.r, c.g, c.b], v * 3);
+    }
+    g.setAttribute("color", new THREE.BufferAttribute(cores, 3));
+    o.material = matPele;
+  });
+  return cenaModelo;
+}
+aplicarTema(new URLSearchParams(location.search).get("tema") || (() => { try { return localStorage.getItem("frevo-tema"); } catch { return null; } })() || "meio-dia");
+const modeloBase = await carregarModelo();
+
+// Nomes dos ossos do Mixamo (o carregador tira os dois-pontos de "mixamorig:").
+const OSSO = (n) => `mixamorig${n}`;
+const LADOS = { e: "Left", d: "Right" };
+
+// Linhas do esqueleto desenhadas por cima do corpo, entre ossos do manequim.
+const LINHAS = [
+  ["Hips", "Spine"], ["Spine", "Spine1"], ["Spine1", "Spine2"], ["Spine2", "Neck"], ["Neck", "Head"], ["Head", "HeadTop_End"],
+  ...["Left", "Right"].flatMap((L) => [
+    ["Spine2", `${L}Shoulder`], [`${L}Shoulder`, `${L}Arm`], [`${L}Arm`, `${L}ForeArm`], [`${L}ForeArm`, `${L}Hand`], [`${L}Hand`, `${L}HandMiddle1`],
+    ["Hips", `${L}UpLeg`], [`${L}UpLeg`, `${L}Leg`], [`${L}Leg`, `${L}Foot`], [`${L}Foot`, `${L}ToeBase`], [`${L}ToeBase`, `${L}Toe_End`],
+  ]),
+];
+const JUNTAS = ["Hips", "Spine2", "Neck", "Head", ...["Left", "Right"].flatMap((L) => [`${L}Arm`, `${L}ForeArm`, `${L}Hand`, `${L}UpLeg`, `${L}Leg`, `${L}Foot`, `${L}ToeBase`])];
+
+function fazerSombrinha() {
+  const g = new THREE.Group();
+  const gomos = 8, raio = 0.26, altura = 0.1;
+  const cores = [COR.amarelo, COR.vermelho, COR.verde, COR.azul];
+  for (let i = 0; i < gomos; i++) {
+    const a0 = (i / gomos) * Math.PI * 2, a1 = ((i + 1) / gomos) * Math.PI * 2;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute([
+      0, altura, 0, Math.cos(a0) * raio, 0, Math.sin(a0) * raio, Math.cos(a1) * raio, 0, Math.sin(a1) * raio,
+    ], 3));
+    geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: cores[i % 4], side: THREE.DoubleSide, roughness: 0.6 }));
+    m.castShadow = true;
+    g.add(m);
+  }
+  const cabo = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.36, 8), matNariz);
+  cabo.position.y = -0.08;
+  g.add(cabo);
+  const pivo = new THREE.Group();
+  g.position.y = 0.26;
+  pivo.add(g);
+  pivo.userData.copa = g;
+  return pivo;
+}
+
+// Base ortonormal a partir de um eixo principal (y) e um secundário (x).
+const _m = new THREE.Matrix4();
+function quatBase(principal, secundario, alvo = new THREE.Quaternion()) {
+  const y = principal.clone().normalize();
+  const x = secundario.clone().addScaledVector(y, -secundario.dot(y)).normalize();
+  const z = new THREE.Vector3().crossVectors(x, y);
+  return alvo.setFromRotationMatrix(_m.makeBasis(x, y, z));
+}
+
+class Boneco {
+  constructor() {
+    this.raiz = new THREE.Group();            // desloca o boneco inteiro (lado a lado)
+    cena.add(this.raiz);
+    this.corpo = new THREE.Group();           // o manequim, escalado e posto no lugar do passista
+    this.raiz.add(this.corpo);
+    this.modelo = SkeletonUtils.clone(modeloBase);
+    this.corpo.add(this.modelo);
+    this.osso = {};
+    this.modelo.traverse((o) => { if (o.isBone) this.osso[o.name.replace(/^mixamorig:?/, "")] = o; });
+
+    // Pose de repouso (a do arquivo): posições e rotações no espaço do corpo.
+    this.modelo.updateMatrixWorld(true);
+    this.repouso = {};
+    for (const [n, b] of Object.entries(this.osso)) {
+      this.repouso[n] = { pos: b.getWorldPosition(new THREE.Vector3()), quat: b.getWorldQuaternion(new THREE.Quaternion()), local: b.quaternion.clone() };
+    }
+    const R = (n) => this.repouso[n].pos;
+    const dirR = (a, b) => R(b).clone().sub(R(a));
+    this.eixosRepouso = {
+      quadrilEsq: dirR("RightUpLeg", "LeftUpLeg"), troncoCima: dirR("Hips", "Spine2"),
+      ombroEsq: dirR("RightArm", "LeftArm"), peitoCima: dirR("Spine", "Neck"),
+      olhosEsq: new THREE.Vector3(1, 0, 0), // em repouso o manequim olha para +z
+    };
+    this.pernaModelo = dirR("LeftUpLeg", "LeftLeg").length() + dirR("LeftLeg", "LeftFoot").length();
+    this.alturaTornozelo = Math.min(R("LeftFoot").y, R("RightFoot").y);
+    this.alturaPonta = Math.min(R("LeftToe_End").y, R("RightToe_End").y);
+
+    // Esqueleto desenhado por cima.
+    this.esqueleto = new THREE.Group();
+    this.raiz.add(this.esqueleto);
+    this.ossosGeo = new THREE.BufferGeometry();
+    this.ossosGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(LINHAS.length * 6), 3));
+    const linhas = new THREE.LineSegments(this.ossosGeo, matOsso);
+    linhas.renderOrder = 10;
+    linhas.frustumCulled = false;
+    this.juntas = new THREE.InstancedMesh(new THREE.SphereGeometry(0.012, 10, 8), matJunta, JUNTAS.length);
+    this.juntas.renderOrder = 11;
+    this.juntas.frustumCulled = false;
+    this.esqueleto.add(linhas, this.juntas);
+
+    this.sombrinha = fazerSombrinha();
+    this.raiz.add(this.sombrinha);
+
+    this.pegadas = new THREE.Group();
+    this.raiz.add(this.pegadas);
+    this.pool = Array.from({ length: 40 }, () => {
+      const m = new THREE.Mesh(new THREE.CircleGeometry(1, 20), new THREE.MeshBasicMaterial({ color: COR.nanquim, transparent: true, opacity: 0, depthWrite: false }));
+      m.rotation.x = -Math.PI / 2;
+      m.scale.set(0.05, 0.11, 1);
+      m.visible = false;
+      this.pegadas.add(m);
+      return m;
+    });
+    this.prox = 0;
+    this.ultimo = -1;
+    this.tempo = 0;
+    this.polo = {};
+  }
+
+  carregar(slug, laco) {
+    this.slug = slug;
+    const d = window.PASSOS[slug];
+    this.P = Object.fromEntries(d.pontos.map((n, i) => [n, i]));
+    this.fps = d.fps;
+    const fonte = laco === "ciclo" ? d.ciclo : d;
+    this.quadros = fonte.quadros;
+    this.mao = fonte.sombrinha_mao;
+    this.dir = fonte.sombrinha_dir;
+    this.dur = this.quadros.length / this.fps;
+    this.tempo = 0;
+    this.ultimo = -1;
+    this.polo = {};
+    this.pool.forEach((m) => { m.visible = false; });
+    // Escala do manequim: a perna dele com o comprimento da perna do passista.
+    const pernas = this.quadros.map((q) => {
+      const p = this.pontos(q);
+      return p.quadril_e.distanceTo(p.joelho_e) + p.joelho_e.distanceTo(p.tornozelo_e);
+    }).sort((a, b) => a - b);
+    this.corpo.scale.setScalar(pernas[Math.floor(pernas.length / 2)] / this.pernaModelo);
+    this.contatos = this.quadros.map((q) => {
+      const pts = this.pontos(q);
+      const pe = (l) => Math.min(pts["tornozelo_" + l].y, pts["calcanhar_" + l].y, pts["pe_" + l].y);
+      return [pe("d") < 0.06, pe("e") < 0.06];
+    });
+  }
+
+  pontos(q) {
+    const pts = {};
+    for (const nome in this.P) { const i = this.P[nome] * 3; pts[nome] = new THREE.Vector3(q[i] / 1000, q[i + 1] / 1000, q[i + 2] / 1000); }
+    pts["@quadril"] = pts.quadril_d.clone().add(pts.quadril_e).multiplyScalar(0.5);
+    pts["@ombro"] = pts.ombro_d.clone().add(pts.ombro_e).multiplyScalar(0.5);
+    pts["@cabeca"] = pts.orelha_d.clone().add(pts.orelha_e).multiplyScalar(0.5);
+    return pts;
+  }
+
+  atualizar(dt, tocando) {
+    this.tempo = ((this.tempo % this.dur) + this.dur) % this.dur;
+    const fq = this.tempo * this.fps;
+    const n = this.quadros.length;
+    const k = Math.min(Math.floor(fq), n - 1);
+    const k2 = (k + 1) % n;
+    const a = fq - k;
+    const q1 = this.quadros[k], q2 = this.quadros[k2];
+    const pts = this.pontos(q1.map((x, i) => x + (q2[i] - x) * a));
+    this.posar(pts);
+    this.posarSombrinha(k, tocando ? dt : 0);
+    this.pisar(k);
+    for (const m of this.pool) {
+      if (!m.visible) continue;
+      m.userData.vida -= (tocando ? dt : 0) / 4;
+      m.material.opacity = Math.max(m.userData.vida, 0) * 0.75;
+      if (m.userData.vida <= 0) m.visible = false;
+    }
+    this.quadril = this.mundo("Hips");
+    this.topo = this.mundo("HeadTop_End");
+  }
+
+  mundo(n) { return this.osso[n].getWorldPosition(new THREE.Vector3()).sub(this.raiz.position); }
+
+  // Gira o osso para que, no mundo, tenha a rotação de repouso transformada por R.
+  girar(n, R) {
+    const b = this.osso[n];
+    const alvo = R.clone().multiply(this.repouso[n].quat);
+    const pai = b.parent.getWorldQuaternion(new THREE.Quaternion());
+    b.quaternion.copy(pai.invert().multiply(alvo));
+    b.updateMatrixWorld(true);
+  }
+
+  // Rotação que leva um osso de repouso (direção dR, referência sR) à direção d e referência s.
+  rot(dR, sR, d, s) { return quatBase(d, s).multiply(quatBase(dR, sR).invert()); }
+
+  // Polo de um membro (para onde aponta o joelho ou o cotovelo): o meio do membro
+  // afastado da reta entre as pontas. Com o membro esticado, usa a direção de apoio.
+  poloMembro(chave, a, m, b, apoio) {
+    const meio = a.clone().add(b).multiplyScalar(0.5);
+    const p = m.clone().sub(meio).addScaledVector(apoio, 0.02);
+    const anterior = this.polo[chave];
+    if (anterior) p.lerp(anterior, 0.5);
+    this.polo[chave] = p.clone();
+    return p;
+  }
+
+  posar(P) {
+    const E = this.eixosRepouso;
+    const RP = (n) => this.repouso[n].pos;
+    const dirR = (a, b) => RP(b).clone().sub(RP(a));
+    const sub = (a, b) => P[a].clone().sub(P[b]);
+
+    // Quadril e peito.
+    const Rq = this.rot(E.quadrilEsq, E.troncoCima, sub("quadril_e", "quadril_d"), sub("@ombro", "@quadril"));
+    const Rp = this.rot(E.ombroEsq, E.peitoCima, sub("ombro_e", "ombro_d"), sub("@ombro", "@quadril"));
+    this.girar("Hips", Rq);
+    this.girar("Spine", Rq.clone().slerp(Rp, 0.35));
+    this.girar("Spine1", Rq.clone().slerp(Rp, 0.7));
+    this.girar("Spine2", Rp);
+    for (const L of ["Left", "Right"]) this.girar(`${L}Shoulder`, Rp);
+
+    // Cabeça: orelhas dão o lado; o nariz, a frente (um pouco abaixo da linha das orelhas).
+    const frente = sub("nariz", "@cabeca");
+    const esqCab = sub("orelha_e", "orelha_d");
+    const Rc = quatBase(esqCab, frente.clone().negate()).multiply(quatBase(E.olhosEsq, new THREE.Vector3(0, 0.25, -1)).invert());
+    // quatBase(principal=lado, secundario=trás): a mesma convenção nos dois lados.
+    this.girar("Neck", Rp.clone().slerp(Rc, 0.5));
+    this.girar("Head", Rc);
+
+    const frenteQ = new THREE.Vector3(0, 0, 1).applyQuaternion(Rq);
+    const trasP = new THREE.Vector3(0, 0, -1).applyQuaternion(Rp);
+    for (const [s, L] of Object.entries(LADOS)) {
+      // Braço: cotovelo aponta para trás no repouso (pose em T).
+      const pc = this.poloMembro("braco" + s, P["ombro_" + s], P["cotovelo_" + s], P["punho_" + s], trasP);
+      const tras = new THREE.Vector3(0, 0, -1);
+      this.girar(`${L}Arm`, this.rot(dirR(`${L}Arm`, `${L}ForeArm`), tras, sub("cotovelo_" + s, "ombro_" + s), pc));
+      this.girar(`${L}ForeArm`, this.rot(dirR(`${L}ForeArm`, `${L}Hand`), tras, sub("punho_" + s, "cotovelo_" + s), pc));
+      const dedos = P["indicador_" + s].clone().add(P["mindinho_" + s]).multiplyScalar(0.5).sub(P["punho_" + s]);
+      this.girar(`${L}Hand`, this.rot(dirR(`${L}Hand`, `${L}HandMiddle1`), dirR(`${L}HandPinky1`, `${L}HandIndex1`), dedos, sub("indicador_" + s, "mindinho_" + s)));
+
+      // Perna: joelho aponta para a frente no repouso.
+      const pj = this.poloMembro("perna" + s, P["quadril_" + s], P["joelho_" + s], P["tornozelo_" + s], frenteQ);
+      const fr = new THREE.Vector3(0, 0, 1);
+      this.girar(`${L}UpLeg`, this.rot(dirR(`${L}UpLeg`, `${L}Leg`), fr, sub("joelho_" + s, "quadril_" + s), pj));
+      this.girar(`${L}Leg`, this.rot(dirR(`${L}Leg`, `${L}Foot`), fr, sub("tornozelo_" + s, "joelho_" + s), pj));
+      // Pé: do calcanhar para a ponta; o lado segue o quadril.
+      const esqQ = new THREE.Vector3(1, 0, 0).applyQuaternion(Rq);
+      this.girar(`${L}Foot`, this.rot(dirR(`${L}Foot`, `${L}Toe_End`), new THREE.Vector3(1, 0, 0), sub("pe_" + s, "tornozelo_" + s), esqQ));
+    }
+
+    // Põe o quadril do manequim no quadril do passista e o pé mais baixo na altura do pé mais baixo dos dados.
+    this.corpo.position.set(0, 0, 0);
+    this.corpo.updateMatrixWorld(true);
+    const desloc = P["@quadril"].clone().sub(this.mundo("Hips"));
+    this.corpo.position.copy(desloc);
+    this.corpo.updateMatrixWorld(true);
+    const s = this.corpo.scale.x;
+    const sola = Math.min(...["Left", "Right"].flatMap((L) => [
+      this.mundo(`${L}Foot`).y - this.alturaTornozelo * s,
+      this.mundo(`${L}Toe_End`).y - this.alturaPonta * s,
+    ]));
+    const chaoDados = Math.min(...["d", "e"].flatMap((l) => [P["tornozelo_" + l].y, P["calcanhar_" + l].y, P["pe_" + l].y]));
+    this.corpo.position.y += Math.max(chaoDados, 0) - sola;
+    this.corpo.updateMatrixWorld(true);
+
+    // Esqueleto por cima.
+    const arr = this.ossosGeo.attributes.position.array;
+    LINHAS.forEach(([a, b], i) => {
+      const A = this.mundo(a), B = this.mundo(b);
+      arr.set([A.x, A.y, A.z, B.x, B.y, B.z], i * 6);
+    });
+    this.ossosGeo.attributes.position.needsUpdate = true;
+    const m4 = new THREE.Matrix4();
+    JUNTAS.forEach((n, i) => { const v = this.mundo(n); m4.makeTranslation(v.x, v.y, v.z); this.juntas.setMatrixAt(i, m4); });
+    this.juntas.instanceMatrix.needsUpdate = true;
+  }
+
+  posarSombrinha(k, dt) {
+    const L = LADOS[this.mao[k]];
+    const [dx, dy] = this.dir[k];
+    this.sombrinha.position.copy(this.mundo(`${L}Hand`).lerp(this.mundo(`${L}HandMiddle1`), 0.7));
+    // A direção vem da imagem (plano da tela). O vídeo não diz a profundidade: nos
+    // vídeos a copa costuma estar voltada para a câmera, então o cabo inclina para a frente.
+    const antebraco = this.mundo(`${L}Hand`).sub(this.mundo(`${L}ForeArm`)).normalize();
+    const dir = new THREE.Vector3(dx, dy, 0.9 + antebraco.z * 0.5).normalize();
+    this.sombrinha.quaternion.setFromUnitVectors(cima, dir);
+    this.sombrinha.userData.copa.rotation.y += dt * 2.5;
+  }
+
+  pisar(k) {
+    if (k === this.ultimo) return;
+    const anterior = this.ultimo;
+    this.ultimo = k;
+    if (anterior < 0 || Math.abs(k - anterior) > 5) return;
+    for (const [i, s] of [[0, "d"], [1, "e"]]) {
+      if (this.contatos[k][i] && !this.contatos[anterior][i]) {
+        const L = LADOS[s];
+        const m = this.pool[this.prox];
+        this.prox = (this.prox + 1) % this.pool.length;
+        const calc = this.mundo(`${L}Foot`), ponta = this.mundo(`${L}Toe_End`);
+        m.position.set((calc.x + ponta.x) / 2, 0.003, (calc.z + ponta.z) / 2);
+        m.rotation.z = Math.atan2(ponta.x - calc.x, ponta.z - calc.z);
+        m.material.color.setHex(s === "d" ? COR.vermelho : COR.azul);
+        m.userData.vida = 1;
+        m.material.opacity = 0.75;
+        m.visible = true;
+      }
+    }
+  }
+
+  mostrar(parte, ligado) { ({ corpo: this.corpo, esqueleto: this.esqueleto, sombrinha: this.sombrinha, pegadas: this.pegadas })[parte].visible = ligado; }
+}
+
+// ---------- Estado ----------
+const principal = new Boneco();
+const segundo = new Boneco();
+segundo.raiz.visible = false;
+const terreiros = [terreiro(0), terreiro(0)];
+terreiros[1].visible = false;
+// Distância entre os dois bonecos: no trecho inteiro o passista anda até 70 cm para cada lado.
+const SEPARACAO = { ciclo: 1.7, trecho: 2.4 };
+
+let slug = "tesoura";
+let comparar = null;
+let laco = "ciclo";
+let tocando = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+let velocidade = 1;
+const visivel = { corpo: true, esqueleto: true, sombrinha: true, pegadas: true };
+
+const rotulo2 = document.createElement("div");
+rotulo2.className = "rotulo3d";
+palco.append(rotulo2);
+const rotulo1 = document.createElement("div");
+rotulo1.className = "rotulo3d";
+palco.append(rotulo1);
+
+const fmt = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+function aplicar() {
+  principal.carregar(slug, laco);
+  if (comparar) segundo.carregar(comparar, laco);
+  const lado = comparar ? SEPARACAO[laco] / 2 : 0;
+  principal.raiz.position.x = -lado;
+  segundo.raiz.position.x = lado;
+  segundo.raiz.visible = !!comparar;
+  terreiros[0].position.x = -lado;
+  terreiros[1].position.x = lado;
+  terreiros[1].visible = !!comparar;
+  for (const parte in visivel) { principal.mostrar(parte, visivel[parte]); segundo.mostrar(parte, visivel[parte]); }
+
+  const f = FICHAS[slug];
+  const nome = document.getElementById("nome");
+  const letreiro = document.getElementById("letreiro");
+  const sub = document.getElementById("subtitulo");
+  const dCiclo = (s) => fmt.format(window.PASSOS[s].ciclo.quadros.length / window.PASSOS[s].fps);
+  if (comparar) {
+    const g = FICHAS[comparar];
+    letreiro.classList.add("comparando");
+    nome.innerHTML = `${f.nome}<span class="contra">${g.nome}</span>`;
+    sub.textContent = laco === "ciclo"
+      ? `À esquerda o passo ${f.numero}, à direita o ${g.numero}, cada um no seu ciclo (${dCiclo(slug)} s e ${dCiclo(comparar)} s).`
+      : `À esquerda o passo ${f.numero}, à direita o ${g.numero}, cada um com o trecho inteiro do vídeo.`;
+    document.title = `${f.nome} e ${g.nome}: passos de frevo em 3D`;
+  } else {
+    letreiro.classList.remove("comparando");
+    nome.textContent = f.nome;
+    sub.textContent = laco === "ciclo"
+      ? `Passo ${f.numero} da série Frevo Online. Ciclo de ${dCiclo(slug)} s.`
+      : `Passo ${f.numero} da série Frevo Online. Trecho inteiro do vídeo, ${fmt.format(principal.dur)} s.`;
+    document.title = `${f.nome}: passos de frevo em 3D`;
+  }
+  ajustarLetreiro();
+  rotulo1.textContent = comparar ? f.nome : "";
+  rotulo2.textContent = comparar ? FICHAS[comparar].nome : "";
+  montarCatalogo();
+  montarFicha();
+  const ativa = document.querySelector(".vistas button[aria-pressed='true']");
+  if (ativa && camera.aspect) irPara(ativa.dataset.vista);
+}
+
+// ---------- Painel ----------
+function montarCatalogo() {
+  const ul = document.getElementById("catalogo");
+  ul.innerHTML = "";
+  for (const g of GRUPOS) {
+    const doGrupo = CATALOGO.filter((p) => grupoDe(p) === g.chave);
+    const cab = document.createElement("li");
+    cab.className = "grupo";
+    cab.textContent = `${g.titulo} (${doGrupo.length})`;
+    ul.append(cab);
+    for (const p of doGrupo) {
+      const li = document.createElement("li");
+      li.className = (p.id === atual ? "atual " : "") + (p.animacao ? "" : "sem");
+      const num = document.createElement("span");
+      num.className = "num";
+      num.textContent = rotuloNumero(p);
+      const bNome = document.createElement("button");
+      bNome.className = "nome";
+      bNome.textContent = p.nome;
+      if (p.animacao) { const m = document.createElement("span"); m.className = "marca-danca"; m.textContent = " dança"; bNome.append(m); }
+      bNome.addEventListener("click", () => { location.hash = "passo-" + p.id; });
+      li.append(num, bNome);
+      if (p.animacao && POR_ID[atual]?.animacao && p.id !== atual) {
+        const bLado = document.createElement("button");
+        bLado.className = "lado";
+        bLado.textContent = "Lado a lado";
+        bLado.setAttribute("aria-pressed", comparar === p.animacao);
+        bLado.setAttribute("aria-label", `Comparar ${p.nome} lado a lado`);
+        bLado.addEventListener("click", () => { comparar = comparar === p.animacao ? null : p.animacao; aplicar(); });
+        li.append(bLado);
+      } else li.append(document.createElement("span"));
+      ul.append(li);
+    }
+  }
+}
+
+// Em que fontes o passo aparece, com os números de cada uma.
+function fontesDoPasso(p) {
+  const f = p.fontes, itens = [];
+  if (f.fo) itens.push(`<b>Frevo Online</b>, de Júnior Viégas: passo ${f.fo}.${p.video ? ` <a href="https://www.youtube.com/watch?v=${p.video}" target="_blank" rel="noopener">Ver o vídeo no YouTube</a>.` : ""}`);
+  if (f.mnp) itens.push(`<b>Método Nascimento do Passo</b>: passo ${f.mnp} dos 40, na ${["primeira", "segunda", "terceira", "quarta"][p.parte - 1]} parte da aula (lista publicada por Rocha de Oliveira, 2003, p. 231).`);
+  if (f.lex) itens.push(`<b>Léxico de Rocha de Oliveira</b> (2003, p. 449 a 452): verbete ${f.lex}${p.ingles ? `, traduzido como “${p.ingles}”` : ""}.`);
+  if (f.manejo) itens.push(`<b>Manejo de sombrinha</b> de Ângelo Madureira, no léxico de Rocha de Oliveira (2003): ${f.manejo}${p.ingles ? `, “${p.ingles}”` : ""}.`);
+  return `<ul class="fontes-passo">${itens.map((t) => `<li>${t}</li>`).join("")}</ul>${p.duvida ? `<p class="fonte">Nome lido de uma digitalização da tese; a grafia pode não ser exata.</p>` : ""}`;
+}
+
+const CREDITO_CURTO = `<p class="credito-curto">Material de outras pessoas: série Frevo Online de Júnior Viégas, Método Nascimento do Passo e tese de Maria Goretti Rocha de Oliveira (2003). Filipe Calegario desenvolveu só a plataforma de visualização e agregação. <a href="#creditos">Ver os créditos completos</a>.</p><p class="aviso">O movimento do boneco foi estimado por computador a partir do vídeo de Júnior Viégas, com uma câmera só, e pode ter erros, sobretudo na profundidade e nos giros. A referência é sempre o vídeo.</p>`;
+
+function montarFicha() {
+  const p = POR_ID[atual];
+  const f = FICHAS[slug];
+  const d = window.PASSOS[slug];
+  const t0 = Math.floor(d.fonte.inicio_s + d.ciclo.inicio / d.fps);
+  document.getElementById("ficha").innerHTML = `
+    <h2>${f.nome}</h2>
+    ${f.como ? `<h3>Como é</h3><p>${f.como}</p>` : ""}
+    <h3>História</h3>
+    ${f.historia.map((t) => `<p>${t}</p>`).join("")}
+    <p class="fonte">Fontes: ${f.fontes}</p>
+    <h3>Nas fontes</h3>
+    ${fontesDoPasso(p)}
+    <h3>De onde vem o movimento</h3>
+    <p>Pose estimada por computador (MediaPipe), quadro a quadro, no vídeo de Júnior Viégas, e aplicada ao boneco. O ciclo é o trecho do vídeo que mais se repete, emendado para não pular. A sombrinha foi localizada pela cor. Erros de profundidade aparecem sobretudo nos giros.</p>
+    <p><a href="https://www.youtube.com/watch?v=${f.video}&t=${t0}s" target="_blank" rel="noopener">Ver o vídeo, no ponto do ciclo</a></p>
+    ${CREDITO_CURTO}
+  `;
+}
+
+// Passo ainda sem animação: ícone grande no palco e ficha só com as fontes.
+function mostrarSemAnimacao(p) {
+  const el = document.getElementById("semanimacao");
+  el.hidden = false;
+  el.innerHTML = `${iconeSVG(p)}<p class="selo">Animação em construção</p><p>Este passo ainda não foi animado.${p.video ? ` O vídeo de referência está na série Frevo Online.` : ""}</p>`;
+  document.getElementById("nome").textContent = p.nome;
+  document.getElementById("letreiro").classList.remove("comparando");
+  document.getElementById("subtitulo").textContent = descricaoCurta(p);
+  ajustarLetreiro();
+  rotulo1.textContent = rotulo2.textContent = "";
+  document.title = `${p.nome}: passos de frevo`;
+  document.getElementById("ficha").innerHTML = `<h2>${p.nome}</h2><h3>Nas fontes</h3>${fontesDoPasso(p)}${CREDITO_CURTO}`;
+  montarCatalogo();
+}
+
+function descricaoCurta(p) {
+  const f = p.fontes;
+  if (f.fo) return `Passo ${f.fo} da série Frevo Online.`;
+  if (f.mnp) return `Passo ${f.mnp} dos 40 do Método Nascimento do Passo.`;
+  if (f.manejo) return `Manejo de sombrinha de Ângelo Madureira, no léxico de Rocha de Oliveira.`;
+  return `Verbete ${f.lex} do léxico de Rocha de Oliveira (2003).`;
+}
+
+// ---------- Visão geral ----------
+const CATALOGO = window.CATALOGO;
+const POR_ID = Object.fromEntries(CATALOGO.map((p) => [p.id, p]));
+const GRUPOS = [
+  { chave: "fo", titulo: "Série Frevo Online", texto: "Os passos numerados por Júnior Viégas, cada um com um vídeo de um minuto. A série repete o número 6." },
+  { chave: "mnp", titulo: "Só no Método Nascimento do Passo", texto: "Passos básicos do método de Nascimento do Passo que não estão na série Frevo Online." },
+  { chave: "lex", titulo: "Só no léxico da tese", texto: "Verbetes do léxico de Rocha de Oliveira (2003) que não estão nas duas listas acima, inclusive modalidades." },
+  { chave: "manejo", titulo: "Manejos de sombrinha", texto: "Técnicas de sombrinha de Ângelo Madureira, registradas no mesmo léxico." },
+];
+function grupoDe(p) { const f = p.fontes; return f.fo ? "fo" : f.mnp ? "mnp" : f.manejo ? "manejo" : "lex"; }
+function rotuloNumero(p) { const f = p.fontes; return f.fo ? f.fo : f.mnp ? `M${f.mnp}` : f.manejo ? `S${f.manejo}` : `L${f.lex}`; }
+function iconeSVG(p, classe = "") {
+  const [i] = window.ICONE_DO_PASSO[p.id];
+  return `<svg class="${classe}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${window.ICONES[i]}</svg>`;
+}
+function sinaisSVG(p) {
+  const m = window.ICONE_DO_PASSO[p.id][1] || [];
+  return m.map((x) => `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${window.MODS[x]}</svg>`).join("");
+}
+const semAcento = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+let filtro = "todos";
+function montarGrade() {
+  const q = semAcento(document.getElementById("busca").value.trim());
+  const passa = (p) => (filtro === "todos" || (filtro === "anima" ? !!p.animacao : !!p.fontes[filtro])) && (!q || semAcento(p.nome).includes(q));
+  let n = 0;
+  document.getElementById("grupos").innerHTML = GRUPOS.map((g) => {
+    const itens = CATALOGO.filter((p) => grupoDe(p) === g.chave && passa(p));
+    n += itens.length;
+    if (!itens.length) return "";
+    return `<section class="g-grupo"><h2>${g.titulo}</h2><p>${g.texto}</p><div class="ladrilhos">${itens.map((p) => `
+      <a class="ladrilho${p.animacao ? " anima" : ""}" href="#passo-${p.id}" aria-label="${p.nome}${p.animacao ? ", com animação" : ""}">
+        <span class="n">${rotuloNumero(p)}${p.animacao ? '<svg class="play" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1 L9 5 L2 9 Z" fill="currentColor"/></svg>' : ""}</span><span class="sinais">${sinaisSVG(p)}</span>
+        ${iconeSVG(p, "ic")}<span class="t">${p.nome}${p.duvida ? '<span class="duv">*</span>' : ""}</span>
+      </a>`).join("")}</div></section>`;
+  }).join("") || `<p>Nenhum passo com esse nome. Tente parte do nome, sem acento.</p>`;
+  const anim = CATALOGO.filter((p) => p.animacao).length;
+  document.getElementById("contagem").textContent = n === CATALOGO.length
+    ? `${CATALOGO.length} passos e manejos, ${anim} com animação.`
+    : `${n} de ${CATALOGO.length} passos.`;
+}
+document.querySelectorAll(".filtros button").forEach((b) => b.addEventListener("click", () => {
+  filtro = b.dataset.filtro;
+  document.querySelectorAll(".filtros button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  montarGrade();
+}));
+document.getElementById("busca").addEventListener("input", montarGrade);
+
+// Rotas: #catalogo (ou nada) abre a grade; #passo-<id> abre o passo.
+let atual = "tesoura";
+const grade = document.getElementById("grade");
+function rota() {
+  const h = location.hash.slice(1);
+  const id = h.startsWith("passo-") ? h.slice(6) : null;
+  if (!id || !POR_ID[id]) {
+    grade.hidden = false;
+    document.title = "Passos do frevo";
+    if (h === "creditos") document.getElementById("creditos").scrollIntoView();
+    return;
+  }
+  grade.hidden = true;
+  atual = id;
+  const p = POR_ID[id];
+  if (p.animacao) {
+    document.body.classList.remove("sem-anim");
+    document.getElementById("semanimacao").hidden = true;
+    slug = p.animacao;
+    if (comparar === slug) comparar = null;
+    principal.raiz.visible = true;
+    terreiros[0].visible = true;
+    aplicar();
+  } else {
+    document.body.classList.add("sem-anim");
+    comparar = null;
+    principal.raiz.visible = segundo.raiz.visible = false;
+    terreiros[0].visible = terreiros[1].visible = false;
+    mostrarSemAnimacao(p);
+  }
+}
+addEventListener("hashchange", rota);
+
+// ---------- Partitura dos pés (vista 2D secundária) ----------
+const partCanvas = document.getElementById("partitura");
+const pctx = partCanvas.getContext("2d");
+const X0 = 70;
+function desenharPartitura() {
+  const dpr = Math.min(devicePixelRatio, 2);
+  const w = partCanvas.clientWidth, h = partCanvas.clientHeight;
+  if (partCanvas.width !== Math.round(w * dpr) || partCanvas.height !== Math.round(h * dpr)) {
+    partCanvas.width = Math.round(w * dpr); partCanvas.height = Math.round(h * dpr);
+  }
+  pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  pctx.clearRect(0, 0, w, h);
+  const bonecos = comparar ? [principal, segundo] : [principal];
+  const larg = w - X0 - 4;
+  const faixa = h / bonecos.length;
+  pctx.font = "11px Literata, Georgia, serif";
+  bonecos.forEach((b, j) => {
+    const n = b.contatos.length;
+    const y0 = j * faixa;
+    const linhasY = [y0 + faixa * 0.3, y0 + faixa * 0.72];
+    pctx.fillStyle = TINTA;
+    const rotulos = comparar ? [`${FICHAS[b.slug].numero} dir.`, `${FICHAS[b.slug].numero} esq.`] : ["direito", "esquerdo"];
+    rotulos.forEach((r, i) => pctx.fillText(r, 2, linhasY[i] + 4));
+    pctx.strokeStyle = LINHA;
+    pctx.lineWidth = 1;
+    linhasY.forEach((y) => { pctx.beginPath(); pctx.moveTo(X0, y); pctx.lineTo(X0 + larg, y); pctx.stroke(); });
+    const alt = Math.max(Math.min(faixa * 0.18, 12), 4);
+    [[0, "#C8102E"], [1, "#0057B8"]].forEach(([i, cor]) => {
+      pctx.fillStyle = cor;
+      let ini = -1;
+      for (let k = 0; k <= n; k++) {
+        const no = k < n && b.contatos[k][i];
+        if (no && ini < 0) ini = k;
+        if (!no && ini >= 0) { pctx.fillRect(X0 + (ini / n) * larg, linhasY[i] - alt / 2, Math.max(((k - ini) / n) * larg, 1), alt); ini = -1; }
+      }
+    });
+    pctx.fillStyle = TINTA;
+    pctx.fillRect(X0 + (b.tempo / b.dur) * larg - 1, y0, 2, faixa);
+  });
+}
+partCanvas.addEventListener("pointerdown", (ev) => {
+  const r = partCanvas.getBoundingClientRect();
+  const f = Math.min(Math.max((ev.clientX - r.left - X0) / (r.width - X0 - 4), 0), 1);
+  for (const b of [principal, segundo]) { if (b.dur) { b.tempo = f * b.dur; b.ultimo = -1; } }
+});
+
+// ---------- Controles ----------
+const VISTAS = { frente: [0, 1.15, 3.8], tres: [2.35, 1.5, 3.25], lado: [3.8, 1.15, 0], cima: [0, 4.6, 0.5] };
+let vooCamera = null;
+function irPara(nome, instantaneo = false) {
+  const [x, y, z] = VISTAS[nome];
+  const destino = new THREE.Vector3(x, y, z);
+  if (comparar) destino.multiplyScalar(laco === "ciclo" ? 1.7 : 2.1).setY(y * 1.15);
+  // Tela estreita (celular em pé): afasta a câmera para caber o corpo inteiro.
+  if (camera.aspect < 1.1) destino.multiplyScalar(Math.min(1.1 / camera.aspect, 2.2)).setY(y);
+  destino.x += controles.target.x;
+  if (instantaneo || matchMedia("(prefers-reduced-motion: reduce)").matches) { camera.position.copy(destino); vooCamera = null; }
+  else vooCamera = { de: camera.position.clone(), para: destino, t: 0 };
+  document.querySelectorAll(".vistas button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.vista === nome));
+}
+document.querySelectorAll(".vistas button").forEach((b) => b.addEventListener("click", () => irPara(b.dataset.vista)));
+controles.addEventListener("start", () => { vooCamera = null; document.querySelectorAll(".vistas button").forEach((b) => b.setAttribute("aria-pressed", "false")); });
+
+document.querySelectorAll(".modos button").forEach((b) => b.addEventListener("click", () => {
+  const ligado = b.getAttribute("aria-pressed") !== "true";
+  b.setAttribute("aria-pressed", ligado);
+  visivel[b.dataset.modo] = ligado;
+  principal.mostrar(b.dataset.modo, ligado);
+  segundo.mostrar(b.dataset.modo, ligado);
+}));
+document.querySelectorAll(".laco button").forEach((b) => b.addEventListener("click", () => {
+  laco = b.dataset.laco;
+  document.querySelectorAll(".laco button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  aplicar();
+}));
+const botaoTocar = document.getElementById("tocar");
+function atualizarBotao() {
+  botaoTocar.textContent = tocando ? "❚❚" : "▶";
+  botaoTocar.setAttribute("aria-label", tocando ? "Pausar" : "Tocar");
+}
+botaoTocar.addEventListener("click", () => { tocando = !tocando; atualizarBotao(); });
+document.querySelectorAll(".velocidades button").forEach((b) => b.addEventListener("click", () => {
+  velocidade = Number(b.dataset.vel);
+  document.querySelectorAll(".velocidades button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+}));
+addEventListener("keydown", (ev) => {
+  if (ev.code === "Space" && ev.target.closest("button")) return;
+  const passo = (s) => { for (const b of [principal, segundo]) { if (b.dur) { b.tempo += s; b.ultimo = -1; } } };
+  if (ev.code === "Space") { ev.preventDefault(); tocando = !tocando; atualizarBotao(); }
+  if (ev.code === "ArrowRight") passo(1 / 30);
+  if (ev.code === "ArrowLeft") passo(-1 / 30);
+});
+
+// O letreiro cresce até ocupar no máximo metade da largura do palco (a tela toda no
+// celular) e um quarto da altura; nomes longos ficam menores e não cobrem o boneco.
+function ajustarLetreiro() {
+  const h1 = document.getElementById("nome");
+  const r = palco.getBoundingClientRect();
+  const estreito = r.width < 700;
+  const comparando = document.getElementById("letreiro").classList.contains("comparando");
+  const maxL = estreito ? r.width - 48 : Math.min(r.width * 0.5, r.width - 420);
+  const maxA = r.height * (comparando ? 0.17 : 0.24);
+  let tam = Math.min(comparando ? 74 : 144, r.width * (comparando ? 0.05 : 0.1));
+  h1.style.fontSize = `${tam}px`;
+  h1.style.maxWidth = `${maxL}px`;
+  for (let i = 0; i < 40 && tam > 26 && (h1.scrollWidth > maxL + 1 || h1.offsetHeight > maxA); i++) {
+    tam *= 0.92;
+    h1.style.fontSize = `${tam}px`;
+  }
+}
+
+function redimensionar() {
+  const r = palco.getBoundingClientRect();
+  ajustarLetreiro();
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / r.height;
+  camera.updateProjectionMatrix();
+  const ativa = document.querySelector(".vistas button[aria-pressed='true']");
+  if (ativa) irPara(ativa.dataset.vista, true);
+}
+new ResizeObserver(redimensionar).observe(palco);
+
+// Para testes: ir a um instante (segundos do ciclo ou do trecho) e pausar.
+window.irParaTempo = (s) => { principal.tempo = s; segundo.tempo = s; principal.ultimo = segundo.ultimo = -1; tocando = false; atualizarBotao(); };
+
+// ---------- Laço ----------
+const relogio = new THREE.Clock();
+camera.position.set(...VISTAS.tres);
+aplicar();
+atualizarBotao();
+montarGrade();
+rota();
+
+const proj = new THREE.Vector3();
+function porRotulo(el, b) {
+  if (!comparar) { el.style.display = "none"; return; }
+  proj.copy(b.topo).add(b.raiz.position).add(new THREE.Vector3(0, 0.35, 0)).project(camera);
+  const r = palco.getBoundingClientRect();
+  el.style.display = proj.z < 1 ? "block" : "none";
+  el.style.left = `${(proj.x * 0.5 + 0.5) * r.width}px`;
+  // Nunca acima do fim do letreiro, para não cobrir o título e o subtítulo.
+  const chao = document.getElementById("letreiro").getBoundingClientRect().bottom - r.top + 6;
+  el.style.top = `${Math.max((-proj.y * 0.5 + 0.5) * r.height - 30, chao)}px`;
+}
+
+renderer.setAnimationLoop(() => {
+  if (!grade.hidden) { relogio.getDelta(); return; }
+  const dtReal = Math.min(relogio.getDelta(), 0.1);
+  const dt = dtReal * velocidade;
+  if (tocando) { principal.tempo += dt; if (comparar) segundo.tempo += dt; }
+  principal.atualizar(dt, tocando);
+  if (comparar) segundo.atualizar(dt, tocando);
+
+  // Câmera: sozinho, acompanha de leve o passista; lado a lado, fica no meio.
+  const alvoX = comparar ? 0 : principal.quadril.x;
+  const dxCam = (alvoX - controles.target.x) * Math.min(dtReal * 2, 1);
+  controles.target.x += dxCam;
+  camera.position.x += dxCam;
+  if (vooCamera) {
+    vooCamera.t = Math.min(vooCamera.t + dtReal / 0.8, 1);
+    const e = 1 - Math.pow(1 - vooCamera.t, 3);
+    camera.position.lerpVectors(vooCamera.de, vooCamera.para, e);
+    if (vooCamera.t >= 1) vooCamera = null;
+  }
+  controles.update();
+  renderer.render(cena, camera);
+  porRotulo(rotulo1, principal);
+  porRotulo(rotulo2, segundo);
+  desenharPartitura();
+  document.getElementById("tempo").textContent = `${fmt.format(principal.tempo)} s`;
+});
+</script>
+</body>
+</html>
