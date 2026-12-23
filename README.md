@@ -6,14 +6,16 @@ Página: https://filipecalegario.github.io/catalogo-passos-frevo/
 
 ## Quem fez o quê
 
-O conteúdo não é de Filipe Calegario. Os passos, os nomes, a numeração, os vídeos e as descrições são de:
+Este é um trabalho experimental de visualização de informação, desenvolvido por Filipe Calegario com agentes de inteligência artificial, para reunir informações sobre os passos do frevo e mostrá-las de um jeito fácil de compreender. Nasceu da paixão pelo frevo e da proximidade do Carnaval.
+
+Os passos, os nomes, a numeração, os vídeos e as descrições vêm do trabalho destas pessoas:
 
 - **Júnior Viégas**, criador da série [Frevo Online](https://www.youtube.com/channel/UC0D5khEg76vvEaVGpmFKbwQ) (2019), com 55 passos numerados e um vídeo de um minuto para cada. A numeração do catálogo é a dele, e o movimento das animações foi estimado por computador a partir desses vídeos.
 - **Nascimento do Passo** (Francisco do Nascimento Filho, 1936 a 2009), criador do Método Nascimento do Passo, com 40 passos básicos.
 - **Maria Goretti Rocha de Oliveira**, autora da tese [*Frevo: a Classical Brazilian Dance*](https://openresearch.surrey.ac.uk/esploro/outputs/doctoral/Frevo-a-Classical-Brazilian-Dance/99513358102346) (University of Surrey, 2003, CC BY-NC-SA 4.0), que publica a lista dos 40 passos do método, um léxico de 84 passos com tradução para o inglês e descrições em notação Laban.
 - **Ângelo Madureira**, pelos manejos de sombrinha registrados no léxico da tese.
 
-Filipe Calegario desenvolveu só a plataforma de visualização e agregação: a página, a reunião das listas num catálogo único, os pictogramas e a ferramenta que estima o movimento do boneco a partir dos vídeos. Vídeos não estão neste repositório: a página aponta para o YouTube.
+A plataforma de visualização e agregação é de Filipe Calegario: a página, a reunião das listas num catálogo único, os pictogramas e a ferramenta que estima o movimento do boneco a partir dos vídeos. Os vídeos ficam no YouTube, e a página aponta para eles.
 
 ## Licenças
 
