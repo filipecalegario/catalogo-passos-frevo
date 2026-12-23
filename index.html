@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Passos do frevo</title>
+<meta name="description" content="Tesoura, ferrolho, dobradiça, saci-pererê: conheça os passos do frevo e veja alguns deles dançados por um boneco 3D.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://filipecalegario.github.io/catalogo-passos-frevo/">
+<meta property="og:title" content="Passos do frevo: quantos você conhece?">
+<meta property="og:description" content="Tesoura, ferrolho, dobradiça, saci-pererê: conheça os passos do frevo e veja alguns deles dançados por um boneco 3D.">
+<meta property="og:image" content="https://filipecalegario.github.io/catalogo-passos-frevo/assets/previa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Boneco 3D dançando frevo com sombrinha colorida, ao lado do título Passos do frevo">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Catálogo de passos de frevo em grade de quadradinhos, cada um com um pictograma tirado do nome do passo e o número da fonte, como uma tabela periódica leve. Os passos com animação abrem um manequim 3D dançando, com câmera livre, sombrinha e pegadas; os outros abrem uma ficha com as fontes. Tem filtros por fonte, busca e uma faixa de créditos em destaque.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -104,6 +115,9 @@
   .creditos li { font-size: .92rem; line-height: 1.5; border-top: 2px solid var(--painel); padding-top: .5rem; }
   .creditos li b { display: block; font-size: 1rem; }
   .creditos a { color: inherit; }
+  .creditos h3 { font-family: var(--letreiro); font-weight: 700; font-size: 1.5rem; line-height: 1.1; margin: 0 0 .35rem; }
+  .creditos .sobre { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1.4rem 2rem; margin: 1.4rem 0 2rem; }
+  .creditos .sobre p { margin: 0; font-size: .98rem; line-height: 1.55; }
   .filtros { position: sticky; top: 0; z-index: 2; background: var(--fundo); border-bottom: 2px solid var(--tinta); padding: .7rem clamp(1rem, 4vw, 3rem); display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
   .filtros button { font: 600 .85rem var(--texto); color: var(--tinta); background: transparent; border: 2px solid var(--tinta); border-radius: 999px; padding: .35rem .8rem; cursor: pointer; min-height: 2.5rem; }
   .filtros input { font: 1rem var(--texto); color: var(--tinta); background: transparent; border: 2px solid var(--tinta); border-radius: 999px; padding: .4rem .9rem; min-height: 2.5rem; margin-left: auto; width: min(16rem, 100%); }
@@ -172,7 +186,7 @@
   <header class="g-topo">
     <div>
       <h1>Passos do frevo</h1>
-      <p id="g-resumo">Os passos de frevo do Recife reunidos de três fontes, cada um com um ícone tirado do nome. Os que já têm animação abrem com um boneco 3D dançando; os outros abrem a ficha, com as fontes e o vídeo de referência. <a href="#creditos">Quem fez este material</a></p>
+      <p id="g-resumo">Os passos de frevo do Recife reunidos de três fontes, cada um com um ícone tirado do nome. Os que já têm animação abrem com um boneco 3D dançando; os outros abrem a ficha, com as fontes e o vídeo de referência. <a href="#creditos">Sobre este catálogo</a></p>
     </div>
     <div class="temas" role="group" aria-label="Cor da página">
       <button data-tema="meio-dia"><i style="background:linear-gradient(#3FB8E0 50%,#F4CF4E 50%)"></i>Meio-dia</button>
@@ -193,8 +207,15 @@
   <div class="g-corpo" id="grupos"></div>
   <p class="g-legenda">Como ler os números: sem letra, o número do passo na série Frevo Online; <b>M</b>, o número entre os 40 passos do Método Nascimento do Passo; <b>L</b>, o verbete no léxico da tese de Rocha de Oliveira; <b>S</b>, o manejo de sombrinha no mesmo léxico. Um passo que aparece em mais de uma fonte entra uma vez só, com o número da primeira; a ficha mostra todos. O triângulo ao lado do número marca os passos que já têm animação. Os sinais vermelhos no canto marcam variações do mesmo passo (passando, de lado, de frente, dupla, em cima, embaixo). O asterisco marca nomes lidos de uma digitalização da tese, com grafia a confirmar. Os ícones partem do nome do passo, não do movimento.</p>
   <section class="creditos" id="creditos" aria-labelledby="t-creditos">
-    <h2 id="t-creditos">Quem fez este material</h2>
+    <h2 id="t-creditos">Sobre este catálogo</h2>
     <p class="destaque">Este é um trabalho experimental de visualização de informação, desenvolvido por Filipe Calegario com agentes de inteligência artificial, para reunir informações sobre os passos do frevo e mostrá-las de um jeito fácil de compreender. Nasceu da paixão pelo frevo e da proximidade do Carnaval.</p>
+    <div class="sobre">
+      <div><h3>O que é o frevo</h3><p>Música e dança que nasceram nas ruas do Recife no fim do século XIX, com as bandas militares e os capoeiras que iam à frente delas. A dança se chama passo, e quem dança é passista. O frevo é Patrimônio Cultural do Brasil desde 2007 e, desde 2012, está na lista da UNESCO de patrimônio imaterial da humanidade.</p></div>
+      <div><h3>Como foi feito</h3><p>As listas de passos de três fontes foram reunidas numa só, e cada nome ganhou um ícone. Nos passos animados, um programa de visão computacional acompanha o corpo do passista no vídeo, quadro a quadro, e o boneco repete o movimento. Agentes de inteligência artificial ajudaram na pesquisa, no código e nos desenhos.</p></div>
+      <div><h3>O que vem depois</h3><p>Por enquanto, <span id="n-anim">6</span> passos dançam em 3D: os que têm um triângulo vermelho na grade. A ideia é animar outros aos poucos. Enquanto isso, a ficha de cada passo da série Frevo Online leva ao vídeo dele.</p></div>
+      <div><h3>Onde aprender a dançar</h3><p>Em casa, com os vídeos do <a href="https://www.youtube.com/channel/UC0D5khEg76vvEaVGpmFKbwQ" target="_blank" rel="noopener">Frevo Online</a>. No Recife, na <a href="https://escoladefrevo.recife.pe.gov.br/" target="_blank" rel="noopener">Escola Municipal de Frevo</a>, nas oficinas do <a href="https://pacodofrevo.org.br/" target="_blank" rel="noopener">Paço do Frevo</a> e nas aulas abertas dos <a href="https://www.instagram.com/guerreirosdopasso/" target="_blank" rel="noopener">Guerreiros do Passo</a>. Confira dias e horários com cada um.</p></div>
+    </div>
+    <h3 class="fontes-tit">De onde vêm os passos</h3>
     <p class="destaque">Os passos, os nomes, a numeração, os vídeos e as descrições vêm do trabalho destas pessoas:</p>
     <ul>
       <li><b>Júnior Viégas</b>Criou a série <a href="https://www.youtube.com/channel/UC0D5khEg76vvEaVGpmFKbwQ" target="_blank" rel="noopener">Frevo Online</a> (2019), com 55 passos numerados e um vídeo de um minuto para cada. A numeração do catálogo é a dele, e o movimento das animações foi estimado por computador a partir desses vídeos.</li>
@@ -884,7 +905,7 @@ function fontesDoPasso(p) {
   return `<ul class="fontes-passo">${itens.map((t) => `<li>${t}</li>`).join("")}</ul>${p.duvida ? `<p class="fonte">Nome lido de uma digitalização da tese; a grafia pode não ser exata.</p>` : ""}`;
 }
 
-const CREDITO_CURTO = `<p class="credito-curto">Trabalho experimental de visualização de informação, de Filipe Calegario, a partir da série Frevo Online de Júnior Viégas, do Método Nascimento do Passo e da tese de Maria Goretti Rocha de Oliveira (2003). <a href="#creditos">Ver os créditos completos</a>.</p><p class="aviso">O movimento do boneco foi estimado por computador a partir do vídeo de Júnior Viégas, com uma câmera só, e pode ter erros, sobretudo na profundidade e nos giros. A referência é sempre o vídeo.</p>`;
+const CREDITO_CURTO = `<p class="credito-curto">Trabalho experimental de visualização de informação, de Filipe Calegario, a partir da série Frevo Online de Júnior Viégas, do Método Nascimento do Passo e da tese de Maria Goretti Rocha de Oliveira (2003). <a href="#creditos">Saiba mais sobre o catálogo</a>.</p><p class="aviso">O movimento do boneco foi estimado por computador a partir do vídeo de Júnior Viégas, com uma câmera só, e pode ter erros, sobretudo na profundidade e nos giros. A referência é sempre o vídeo.</p>`;
 
 function montarFicha() {
   const p = POR_ID[atual];
@@ -965,6 +986,7 @@ function montarGrade() {
       </a>`).join("")}</div></section>`;
   }).join("") || `<p>Nenhum passo com esse nome. Tente parte do nome, sem acento.</p>`;
   const anim = CATALOGO.filter((p) => p.animacao).length;
+  document.getElementById("n-anim").textContent = anim;
   document.getElementById("contagem").textContent = n === CATALOGO.length
     ? `${CATALOGO.length} passos e manejos, ${anim} com animação.`
     : `${n} de ${CATALOGO.length} passos.`;

@@ -8,7 +8,7 @@ DESTINO="${1:-$ORIGEM/../catalogo-passos-frevo-publico}"
 mkdir -p "$DESTINO"
 cd "$ORIGEM"
 LISTA=(index.html README.md LICENSE LICENSE-DADOS.md .gitignore
-  assets/icones.js assets/manequim.js
+  assets/icones.js assets/manequim.js assets/previa.jpg
   passos/*.js
   ferramentas/*.py ferramentas/exportar_publico.sh
   fontes/frevo-online-videos.txt fontes/manequim/LICENSE fontes/manequim/male_base_mesh.glb
