@@ -2,7 +2,7 @@
 
 Catálogo visual dos passos de frevo do Recife: uma grade com 122 passos e manejos de sombrinha, cada um com um pictograma tirado do nome, e alguns passos dançados por um manequim 3D articulado, com esqueleto visível, sombrinha, câmera livre e as fontes de cada passo.
 
-Página: https://filipecalegario.github.io/catalogo-passos-frevo/
+Página: https://filipecalegario.github.io/catalogo-passos-frevo/ (em construção, acesso com senha)
 
 ## Quem fez o quê
 

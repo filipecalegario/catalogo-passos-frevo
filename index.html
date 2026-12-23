@@ -4,17 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Passos do frevo</title>
-<meta name="description" content="Tesoura, ferrolho, dobradiça, saci-pererê: conheça os passos do frevo e veja alguns deles dançados por um boneco 3D.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Trabalho em andamento. Acesso com senha.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:url" content="https://filipecalegario.github.io/catalogo-passos-frevo/">
-<meta property="og:title" content="Passos do frevo: quantos você conhece?">
-<meta property="og:description" content="Tesoura, ferrolho, dobradiça, saci-pererê: conheça os passos do frevo e veja alguns deles dançados por um boneco 3D.">
-<meta property="og:image" content="https://filipecalegario.github.io/catalogo-passos-frevo/assets/previa.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Boneco 3D dançando frevo com sombrinha colorida, ao lado do título Passos do frevo">
-<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Passos do frevo (em construção)">
+<meta property="og:description" content="Trabalho em andamento. Acesso com senha.">
+<script>
+  // Porta simples: só avisa que o site ainda não abriu ao público, não é segurança de verdade.
+  // Aberta do disco (file://), a página não pede senha.
+  try { if (location.protocol !== "file:" && localStorage.getItem("frevo-porta") !== "aberta") document.documentElement.classList.add("trancado"); }
+  catch { document.documentElement.classList.add("trancado"); }
+</script>
 <meta name="claude:search" content="Catálogo de passos de frevo em grade de quadradinhos, cada um com um pictograma tirado do nome do passo e o número da fonte, como uma tabela periódica leve. Os passos com animação abrem um manequim 3D dançando, com câmera livre, sombrinha e pegadas; os outros abrem uma ficha com as fontes. Tem filtros por fonte, busca e uma faixa de créditos em destaque.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -100,6 +101,20 @@
   #tempo { font-variant-numeric: tabular-nums; font-size: .85rem; min-width: 4.5rem; text-align: right; }
 
 
+  /* ---------- Porta com senha ---------- */
+  .porta { display: none; }
+  .trancado body > *:not(.porta) { display: none !important; }
+  .trancado .porta { position: fixed; inset: 0; z-index: 100; overflow-y: auto; display: grid; place-content: center; justify-items: start; gap: .9rem; padding: 1.5rem; background: linear-gradient(var(--ceu-alto), var(--ceu-baixo) 55%, var(--chao) 78%); color: var(--tinta); }
+  .porta h1 { font-family: var(--letreiro); font-weight: 900; font-size: clamp(3.4rem, 13vw, 7.5rem); line-height: .85; margin: 0; }
+  .porta p { margin: 0; max-width: 30rem; font-size: 1.05rem; line-height: 1.5; }
+  .porta form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .porta label { width: 100%; font-weight: 600; }
+  .porta input, .porta button { font: 1rem var(--texto); min-height: 2.8rem; border: 2px solid var(--tinta); border-radius: 999px; padding: .4rem 1.1rem; }
+  .porta input { background: var(--fundo); color: var(--tinta); width: 14rem; }
+  .porta button { background: var(--tinta); color: var(--fundo); font-weight: 600; cursor: pointer; }
+  .porta input:focus-visible, .porta button:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+  #porta-erro { font-weight: 600; min-height: 1.6em; }
+
   /* ---------- Visão geral: a grade de passos ---------- */
   .grade { position: fixed; inset: 0; z-index: 30; overflow-y: auto; background: var(--fundo); }
   .grade[hidden] { display: none; }
@@ -182,6 +197,28 @@
 </script>
 </head>
 <body>
+<div class="porta">
+  <h1>Passos do frevo</h1>
+  <p>Este trabalho ainda está em construção e não foi aberto ao público. Se você recebeu a senha, pode entrar.</p>
+  <form id="porta">
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" autocomplete="off" autocapitalize="none" required>
+    <button>Entrar</button>
+  </form>
+  <p id="porta-erro" role="alert"></p>
+</div>
+<script>
+  document.getElementById("porta").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const campo = document.getElementById("senha");
+    const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(campo.value.trim().toLowerCase()));
+    const h = [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+    if (h !== "b01664e00b3f82c5dd849c9a58547ce26ae7ad80487bf5865b02e0fc2a87e8c4") { document.getElementById("porta-erro").textContent = "Senha incorreta. Tente de novo."; campo.select(); return; }
+    document.documentElement.classList.remove("trancado");
+    try { localStorage.setItem("frevo-porta", "aberta"); location.reload(); }
+    catch { dispatchEvent(new Event("resize")); } // sem armazenamento: vale só para esta visita
+  });
+</script>
 <section class="grade" id="grade" aria-label="Todos os passos">
   <header class="g-topo">
     <div>
