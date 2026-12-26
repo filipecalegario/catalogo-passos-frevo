@@ -10,7 +10,7 @@ cd "$ORIGEM"
 LISTA=(index.html README.md LICENSE LICENSE-DADOS.md .gitignore
   assets/icones.js assets/manequim.js assets/previa.jpg
   passos/*.js
-  ferramentas/*.py ferramentas/exportar_publico.sh
+  ferramentas/*.py ferramentas/recortes.txt ferramentas/exportar_publico.sh
   fontes/frevo-online-videos.txt fontes/manequim/LICENSE fontes/manequim/male_base_mesh.glb
   referencias/LEIA.md capturas/*.png)
 # Limpa o destino, menos o .git, para que arquivo retirado aqui também saia lá.

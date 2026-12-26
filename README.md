@@ -27,7 +27,11 @@ A plataforma de visualização e agregação é de Filipe Calegario: a página, 
 
 Abrir https://filipecalegario.github.io/catalogo-passos-frevo/ ou dar dois cliques em `index.html` (abre direto do disco, sem servidor; precisa de internet para o three.js e as fontes). Arrastar gira a câmera, a roda aproxima, espaço pausa, setas andam quadro a quadro. A faixa de baixo mostra quando cada pé está no chão e serve para pular no tempo. Por padrão o boneco repete um ciclo exato do passo; "Trecho inteiro" toca os cerca de 37 segundos do vídeo. No catálogo (painel da direita), "Lado a lado" põe um segundo boneco para comparar.
 
-Passos prontos: tesoura (21), tesoura com ponta de pé e calcanhar (22), tesoura passando (23), tesoura dupla (24), tesoura dupla passando (25) e dobradiça (31), na numeração do Frevo Online.
+Passos prontos (17), na numeração do Frevo Online: ponta de pé e calcanhar (1), ferrolho (12), faz que vai mas não vai (13), saci-pererê (14), pernada (19), as cinco tesouras (21 a 25), parafuso (28), girassol (30), dobradiça (31), chã de barriguinha (32), abre-alas (36), tramela de lado (51) e tramela de frente (53). O movimento de cada passo só é baixado quando o passo é aberto.
+
+Testado e deixado de fora: corrupio (50). No salto a cabeça sai do quadro do vídeo, e na parte de joelhos o boneco não encosta no chão.
+
+Para conferir uma animação contra o vídeo, `ferramentas/conferir.py` põe o boneco e o quadro do vídeo no mesmo instante, em oito pontos do ciclo. Os recortes usados em cada passo da segunda leva estão em `ferramentas/recortes.txt`.
 
 ## A grade de passos
 

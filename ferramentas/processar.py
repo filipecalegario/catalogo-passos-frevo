@@ -1,6 +1,7 @@
 """Transforma a pose bruta do MediaPipe em movimento pronto para o boneco.
 
 Uso: .venv/bin/python ferramentas/processar.py <slug> <video> <inicio_s> <fim_s>
+     [<ciclo_de_s> <ciclo_ate_s> [<ciclo_min_s> <ciclo_max_s>]] [--nivelar] [--plantar]
 
 Passos: corta o trecho dançado, preenche falhas, suaviza, impõe comprimento fixo
 aos ossos, recupera o deslocamento do corpo pela imagem (o MediaPipe dá a pose
@@ -83,58 +84,118 @@ def ossos_fixos(p: np.ndarray) -> np.ndarray:
     return q
 
 
-def mao_da_sombrinha(video: str, quadros: np.ndarray, img: np.ndarray, larg: int, alt: int):
-    """Para cada quadro, compara a quantidade de pixels muito saturados perto de cada punho.
+# Cores dos gomos da sombrinha (faixas de matiz do OpenCV, saturação e brilho mínimos).
+GOMOS = {
+    "vermelho": (((0, 6), (172, 180)), 190, 90),
+    "amarelo": (((18, 34),), 140, 120),
+    "verde": (((45, 88),), 110, 45),
+    "azul": (((98, 124),), 130, 75),
+}
 
+
+def cores_uteis(cap, quadros, img, larg, alt):
+    """Gomos que não se confundem com a camisa: compara com o matiz do meio do tronco."""
+    matizes = []
+    for k in np.linspace(0, len(quadros) - 1, 15).astype(int):
+        cap.set(cv2.CAP_PROP_POS_FRAMES, int(quadros[k]))
+        ok, fr = cap.read()
+        if not ok:
+            continue
+        c = img[k, [11, 12, 23, 24], :2].mean(0)
+        x, y = int(c[0] * larg), int((c[1] - 0.03) * alt)
+        rec = cv2.cvtColor(fr[max(0, y - 12):y + 12, max(0, x - 12):x + 12], cv2.COLOR_BGR2HSV)
+        if rec.size and np.median(rec[..., 1]) > 70:
+            matizes.append(np.median(rec[..., 0]))
+    camisa = np.median(matizes) if matizes else None
+    uteis = [n for n, (faixas, _, _) in GOMOS.items()
+             if camisa is None or not any(a - 6 <= camisa <= b + 6 for a, b in faixas)]
+    return uteis, camisa
+
+
+def mao_da_sombrinha(video: str, quadros: np.ndarray, img: np.ndarray, larg: int, alt: int, fps: float):
+    """Para cada quadro, compara a quantidade de cor da sombrinha perto de cada punho.
+
+    A mão é escolhida para o trecho todo de uma vez (Viterbi): só troca quando a outra
+    mão tem evidência sustentada, e não porque a sombrinha passou na frente dela.
     Devolve: lado (0 = esquerda do dançarino, 1 = direita) e o vetor 2D (em pixels)
     do punho ao centro da mancha colorida, para orientar a sombrinha.
     """
     cap = cv2.VideoCapture(video)
-    lado, vetor = [], []
+    uteis, camisa = cores_uteis(cap, quadros, img, larg, alt)
+    print(f"camisa com matiz {camisa}; gomos usados: {', '.join(uteis)}")
     raio = int(alt * 0.16)
+    contagens = np.zeros((len(quadros), 2))
+    centros = np.full((len(quadros), 2, 2), np.nan)
     for k, fi in enumerate(quadros):
-        cap.set(cv2.CAP_PROP_POS_FRAMES, int(fi))
+        # Quadros vizinhos: ler em sequência é muito mais rápido do que reposicionar.
+        if k == 0 or fi != quadros[k - 1] + 1:
+            cap.set(cv2.CAP_PROP_POS_FRAMES, int(fi))
         ok, fr = cap.read()
         if not ok:
-            lado.append(np.nan)
-            vetor.append([np.nan, np.nan])
             continue
-        hsv = cv2.cvtColor(fr, cv2.COLOR_BGR2HSV)
-        # Sombrinha: gomos amarelos e vermelhos muito saturados. Azul e verde ficam de
-        # fora porque a camisa (azul ou rosa) e o chão (verde) confundiriam.
-        h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
-        amarelo = (h >= 18) & (h <= 34) & (s > 140) & (v > 120)
-        vermelho = ((h <= 6) | (h >= 172)) & (s > 190) & (v > 90)
-        mascara = amarelo | vermelho
-        # A faixa verde do chão é saturada: ignora a parte de baixo da imagem.
-        contagens, centros = [], []
-        for idx in (15, 16):
+        # MediaPipe: 15 = punho esquerdo do dançarino, 16 = direito.
+        for m, idx in enumerate((15, 16)):
             x, y = img[k, idx, 0] * larg, img[k, idx, 1] * alt
-            if np.isnan(x):
-                contagens.append(0)
-                centros.append([np.nan, np.nan])
-                continue
             x0, x1 = int(max(0, x - raio)), int(min(larg, x + raio))
+            # A faixa verde do chão é saturada: ignora a parte de baixo da imagem.
             y0, y1 = int(max(0, y - raio)), int(min(alt * 0.80, y + raio))
             if y1 <= y0 or x1 <= x0:
-                contagens.append(0)
-                centros.append([np.nan, np.nan])
                 continue
-            m = mascara[y0:y1, x0:x1]
-            contagens.append(int(m.sum()))
-            ys, xs = np.nonzero(m)
-            if len(xs) > 20:
-                centros.append([xs.mean() + x0 - x, ys.mean() + y0 - y])
-            else:
-                centros.append([np.nan, np.nan])
-        # MediaPipe: 15 = punho esquerdo do dançarino, 16 = direito.
-        escolha = int(np.argmax(contagens)) if max(contagens) > 60 else -1
-        lado.append(escolha if escolha >= 0 else np.nan)
-        vetor.append(centros[escolha] if escolha >= 0 else [np.nan, np.nan])
-    return np.array(lado, dtype=float), np.array(vetor, dtype=float)
+            hsv = cv2.cvtColor(fr[y0:y1, x0:x1], cv2.COLOR_BGR2HSV)
+            h, sat, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+            mascara = np.zeros(h.shape, bool)
+            for n in uteis:
+                faixas, smin, vmin = GOMOS[n]
+                for a, b in faixas:
+                    mascara |= (h >= a) & (h <= b) & (sat > smin) & (v > vmin)
+            ys, xs = np.nonzero(mascara)
+            contagens[k, m] = len(xs)
+            if len(xs) > 60:
+                centros[k, m] = [xs.mean() + x0 - x, ys.mean() + y0 - y]
+    # Viterbi com dois estados; trocar de mão custa o equivalente a 0,3 s de evidência total.
+    peso = contagens / (contagens.sum(1, keepdims=True) + 200)
+    custo_troca = 0.3 * fps
+    n = len(quadros)
+    pontos, volta = np.zeros((n, 2)), np.zeros((n, 2), int)
+    pontos[0] = peso[0]
+    for k in range(1, n):
+        for m in (0, 1):
+            fica, troca = pontos[k - 1, m], pontos[k - 1, 1 - m] - custo_troca
+            volta[k, m] = m if fica >= troca else 1 - m
+            pontos[k, m] = max(fica, troca) + peso[k, m]
+    lado = np.zeros(n, int)
+    lado[-1] = int(np.argmax(pontos[-1]))
+    for k in range(n - 1, 0, -1):
+        lado[k - 1] = volta[k, lado[k]]
+    return lado.astype(float), centros[np.arange(n), lado]
 
 
-def main(slug: str, video: str, ini: float, fim: float) -> None:
+def plantar_pes(p: np.ndarray) -> np.ndarray:
+    """Passo em que os dois pés giram no chão: baixa o pé que o MediaPipe deixou no ar
+    (perna encoberta pela outra) e refaz o joelho com os ossos do mesmo comprimento."""
+    p = p.copy()
+    for quadril, joelho, tornozelo, calcanhar, ponta in ((23, 25, 27, 29, 31), (24, 26, 28, 30, 32)):
+        h, k, t = p[:, quadril].copy(), p[:, joelho].copy(), p[:, tornozelo].copy()
+        coxa = np.linalg.norm(k - h, axis=1, keepdims=True)
+        canela = np.linalg.norm(t - k, axis=1, keepdims=True)
+        alvo = t.copy()
+        alvo[:, 1] -= p[:, [calcanhar, ponta], 1].min(1)
+        eixo = alvo - h
+        dist = np.linalg.norm(eixo, axis=1, keepdims=True)
+        eixo /= dist
+        dist = np.minimum(dist, (coxa + canela) * 0.998)
+        alvo = h + eixo * dist
+        # Para onde o joelho aponta, fora da linha quadril-tornozelo.
+        fora = (k - h) - ((k - h) * eixo).sum(1, keepdims=True) * eixo
+        fora /= np.maximum(np.linalg.norm(fora, axis=1, keepdims=True), 1e-6)
+        ao_longo = (coxa**2 - canela**2 + dist**2) / (2 * dist)
+        p[:, joelho] = h + eixo * ao_longo + fora * np.sqrt(np.maximum(coxa**2 - ao_longo**2, 0))
+        for i in (tornozelo, calcanhar, ponta):
+            p[:, i] += alvo - t
+    return p
+
+
+def main(slug: str, video: str, ini: float, fim: float, *busca: float, nivelar: bool = False, plantar: bool = False) -> None:
     d = np.load(RAIZ / "dados" / "brutos" / f"{slug}.npz")
     fps = float(d["fps"])
     t = d["t"]
@@ -157,6 +218,15 @@ def main(slug: str, video: str, ini: float, fim: float) -> None:
     # quando positivo) para three.js (y para cima, z para a câmera).
     p = np.stack([mundo[..., 0], -mundo[..., 1], -mundo[..., 2]], axis=-1)
     p = ossos_fixos(p)
+    if nivelar:
+        # Passo de pés plantados: gira o corpo no plano da imagem até os dois pés
+        # ficarem na mesma altura (o MediaPipe inclina o quadril alguns graus).
+        pe_e, pe_d = p[:, [29, 31]].mean(1), p[:, [30, 32]].mean(1)
+        ang = np.arctan2(pe_e[:, 1] - pe_d[:, 1], pe_e[:, 0] - pe_d[:, 0])
+        ang = -median_filter(ang, size=int(fps * 0.5) | 1, mode="nearest")[:, None]
+        x, y = p[..., 0].copy(), p[..., 1].copy()
+        p[..., 0], p[..., 1] = x * np.cos(ang) - y * np.sin(ang), x * np.sin(ang) + y * np.cos(ang)
+        print(f"nivelado: {np.degrees(np.median(ang)):.1f} graus")
 
     # Escala metros por pixel: tronco + perna no mundo contra o mesmo na imagem.
     px = np.stack([img[..., 0] * larg, img[..., 1] * alt], axis=-1)
@@ -164,7 +234,8 @@ def main(slug: str, video: str, ini: float, fim: float) -> None:
         return np.linalg.norm(a[:, i] - a[:, j], axis=1)
     mundo_len = comp(p, 11, 23) + comp(p, 23, 25) + comp(p, 25, 27)
     img_len = comp(px, 11, 23) + comp(px, 23, 25) + comp(px, 25, 27)
-    m_por_px = np.median(mundo_len) / np.median(img_len)
+    # Percentil alto na imagem: agachado, a coxa aponta para a câmera e encurta.
+    m_por_px = np.median(mundo_len) / np.percentile(img_len, 85)
 
     # Deslocamento horizontal e vertical do quadril, pela imagem (câmera parada).
     quadril_px = (px[:, 23] + px[:, 24]) / 2
@@ -188,11 +259,12 @@ def main(slug: str, video: str, ini: float, fim: float) -> None:
 
     p[..., 0] += x_raiz[:, None]
     p[..., 1] += y_raiz[:, None]
+    if plantar:
+        p = plantar_pes(p)
 
     # Sombrinha.
-    lado, vetor = mao_da_sombrinha(video, sel, img, larg, alt)
-    lado_s = preencher(lado[:, None])[:, 0]
-    lado_s = np.round(median_filter(lado_s, size=int(fps * 0.6) | 1))
+    lado, vetor = mao_da_sombrinha(video, sel, img, larg, alt, fps)
+    lado_s = lado
     vetor = preencher(vetor)
     vetor = savgol_filter(median_filter(vetor, size=(9, 1)), janela, 2, axis=0)
     # Vetor da imagem (x direita, y baixo) para o plano do boneco (x direita, y cima).
@@ -209,7 +281,9 @@ def main(slug: str, video: str, ini: float, fim: float) -> None:
     ls = lado_s[i0]
 
     # Ciclo do passo: o trecho que melhor se repete, emendado sem pulo.
-    a, b, erro = achar_ciclo(pr[:, IDS], ls)
+    # Com a janela dada (em segundos do vídeo), só procura ali.
+    janela_ciclo = ((busca[0] - ini) * FPS_SAIDA, (busca[1] - ini) * FPS_SAIDA) if len(busca) >= 2 else None
+    a, b, erro = achar_ciclo(pr[:, IDS], ls, *busca[2:4], janela=janela_ciclo)
     ciclo, ciclo_dir, ciclo_mao = fechar_ciclo(pr[:, IDS], sd, ls, a, b)
 
     # Grava em milímetros inteiros, só os pontos usados.
@@ -246,7 +320,7 @@ def main(slug: str, video: str, ini: float, fim: float) -> None:
           f"ciclo {a / FPS_SAIDA:.2f}..{b / FPS_SAIDA:.2f} s ({(b - a) / FPS_SAIDA:.2f} s), erro {erro * 1000:.0f} mm")
 
 
-def achar_ciclo(q: np.ndarray, mao: np.ndarray, min_s: float = 0.7, max_s: float = 4.0):
+def achar_ciclo(q: np.ndarray, mao: np.ndarray, min_s: float = 0.7, max_s: float = 4.0, janela=None):
     """Acha o par de quadros (a, b) em que a pose e a velocidade mais se repetem.
 
     A pose é comparada relativa ao quadril no plano do chão (o passista pode andar),
@@ -263,9 +337,14 @@ def achar_ciclo(q: np.ndarray, mao: np.ndarray, min_s: float = 0.7, max_s: float
     rapidez = np.linalg.norm(vel, axis=-1).mean(1)
     rapidez_tipica = np.percentile(rapidez, 75)
     margem = FPS_SAIDA  # evita o primeiro e o último segundo (entrada e saída)
+    de, ate = (int(janela[0]), min(int(janela[1]), n - 1)) if janela else (margem, n - margem)
+    if janela:
+        rapidez_tipica = np.percentile(rapidez[de:ate], 75)
     melhor = (np.inf, 0, 0)
     for lag in range(int(min_s * FPS_SAIDA), int(max_s * FPS_SAIDA) + 1):
-        ia = np.arange(margem, n - lag - margem)
+        ia = np.arange(de, ate - lag)
+        if not len(ia):
+            break
         ib = ia + lag
         d_pose = np.linalg.norm(rel[ia] - rel[ib], axis=-1).mean(1)
         d_vel = np.linalg.norm(vel[ia] - vel[ib], axis=-1).mean(1)
@@ -303,4 +382,6 @@ def fechar_ciclo(q, sd, mao, a, b, emenda: int = 8):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2], float(sys.argv[3]), float(sys.argv[4]))
+    opcoes = {"--nivelar", "--plantar"} & set(sys.argv)
+    main(sys.argv[1], sys.argv[2], *(float(a) for a in sys.argv[3:] if a not in opcoes),
+         nivelar="--nivelar" in opcoes, plantar="--plantar" in opcoes)

@@ -164,7 +164,7 @@
   .fontes-passo { list-style: none; padding: 0; margin: .4rem 0; }
   .fontes-passo li { font-size: .92rem; line-height: 1.5; padding: .35rem 0; border-bottom: 1px solid var(--linha); }
   .credito-curto { border: 2px solid var(--tinta); padding: .7rem .8rem; font-size: .85rem; margin-top: 1.6rem; line-height: 1.5; }
-  .marca-danca { font-size: .72rem; font-weight: 600; background: var(--tinta); color: var(--fundo); border-radius: 999px; padding: .02rem .4rem; margin-left: .3rem; vertical-align: .1em; }
+  .marca-danca { display: inline-block; white-space: nowrap; font-size: .72rem; font-weight: 600; background: var(--tinta); color: var(--fundo); border-radius: 999px; padding: .02rem .4rem; margin-left: .3rem; vertical-align: .1em; }
   @media (max-width: 700px) { .filtros { position: static; } .ladrilhos { grid-template-columns: repeat(auto-fill, minmax(6.1rem, 1fr)); gap: .35rem; } .ladrilho .t { font-size: .72rem; } .g-topo { grid-template-columns: 1fr; } .g-topo .temas { justify-content: flex-start; } .filtros input { margin-left: 0; width: 100%; } }
   @media (prefers-reduced-motion: no-preference) { .ladrilho { transition: border-color .15s; } }
 
@@ -184,11 +184,6 @@
 <script src="assets/icones.js"></script>
 <script src="passos/catalogo.js"></script>
 <script src="passos/tesoura.js"></script>
-<script src="passos/tesoura-ponta-calcanhar.js"></script>
-<script src="passos/tesoura-passando.js"></script>
-<script src="passos/tesoura-dupla.js"></script>
-<script src="passos/tesoura-dupla-passando.js"></script>
-<script src="passos/dobradica.js"></script>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -249,7 +244,7 @@
     <div class="sobre">
       <div><h3>O que é o frevo</h3><p>Música e dança que nasceram nas ruas do Recife no fim do século XIX, com as bandas militares e os capoeiras que iam à frente delas. A dança se chama passo, e quem dança é passista. O frevo é Patrimônio Cultural do Brasil desde 2007 e, desde 2012, está na lista da UNESCO de patrimônio imaterial da humanidade.</p></div>
       <div><h3>Como foi feito</h3><p>As listas de passos de três fontes foram reunidas numa só, e cada nome ganhou um ícone. Nos passos animados, um programa de visão computacional acompanha o corpo do passista no vídeo, quadro a quadro, e o boneco repete o movimento. Agentes de inteligência artificial ajudaram na pesquisa, no código e nos desenhos.</p></div>
-      <div><h3>O que vem depois</h3><p>Por enquanto, <span id="n-anim">6</span> passos dançam em 3D: os que têm um triângulo vermelho na grade. A ideia é animar outros aos poucos. Enquanto isso, a ficha de cada passo da série Frevo Online leva ao vídeo dele.</p></div>
+      <div><h3>O que vem depois</h3><p>Por enquanto, <span id="n-anim">17</span> passos dançam em 3D: os que têm um triângulo vermelho na grade. A ideia é animar outros aos poucos. Enquanto isso, a ficha de cada passo da série Frevo Online leva ao vídeo dele.</p></div>
       <div><h3>Onde aprender a dançar</h3><p>Em casa, com os vídeos do <a href="https://www.youtube.com/channel/UC0D5khEg76vvEaVGpmFKbwQ" target="_blank" rel="noopener">Frevo Online</a>. No Recife, na <a href="https://escoladefrevo.recife.pe.gov.br/" target="_blank" rel="noopener">Escola Municipal de Frevo</a>, nas oficinas do <a href="https://pacodofrevo.org.br/" target="_blank" rel="noopener">Paço do Frevo</a> e nas aulas abertas dos <a href="https://www.instagram.com/guerreirosdopasso/" target="_blank" rel="noopener">Guerreiros do Passo</a>. Confira dias e horários com cada um.</p></div>
     </div>
     <h3 class="fontes-tit">De onde vêm os passos</h3>
@@ -356,7 +351,7 @@ const FICHAS = {
   },
   "tesoura-dupla-passando": {
     nome: "Tesoura dupla passando", numero: 25, video: "C8WezrgCUuk", grupo: "tesoura",
-    historia: ["Fecha a família da tesoura na série Frevo Online, a maior sequência de variações de um mesmo passo na série (do 21 ao 25).", NAO_NO_LEXICO],
+    historia: ["Fecha a família da tesoura na série Frevo Online, que vai do 21 ao 25. Só a tramela, do 51 ao 55, tem tantas variações seguidas.", NAO_NO_LEXICO],
     fontes: `Série Frevo Online (Júnior Viégas, 2019); ${TESE}, p. 449 a 452.`,
   },
   "dobradica": {
@@ -367,8 +362,80 @@ const FICHAS = {
     como: "Na descrição de Rocha de Oliveira: o peso passa dos dois calcanhares para as duas meias-pontas, ao mesmo tempo e alternadamente, como as duas folhas de uma dobradiça. Pode ser feita com os pés paralelos e juntos ou um pouco afastados, na linha do quadril. A chã de barriguinha deriva dela, com o mesmo trabalho de pés.",
     fontes: `${TESE}, p. 267, 268 e 282; Lima, em Ao compasso do frevo!, Fundaj, 2022, p. 22 e 23 (citando o Jornal Pequeno).`,
   },
+  "ponta-de-pe-e-calcanhar": {
+    nome: "Ponta de pé e calcanhar", numero: 1, video: "loWi2K0K_Zc",
+    historia: ["Abre a série Frevo Online e é o 17º dos 40 passos básicos do método de Nascimento do Passo. Segundo Rocha de Oliveira, dele deriva o trocadilho, que é a ponta de pé e calcanhar feita uma vez só para cada lado."],
+    como: "Na descrição de Rocha de Oliveira: um pé toca o chão com a ponta e com o calcanhar, alternadamente. Na ponta, a perna gira para dentro e se dobra; no calcanhar, gira para fora e se estica. A perna de apoio desliza e gira junto, e o corpo anda para o lado do pé que toca. O peito fica firme, e os braços são livres.",
+    fontes: `${TESE}, p. 231, 279 e 280.`,
+  },
+  "ferrolho": {
+    nome: "Ferrolho", numero: 12, video: "jqDlbb4TQ3w",
+    historia: ["O nome vem da peça que corre de um lado para o outro para trancar a porta. Não está entre os 40 passos básicos do método de Nascimento do Passo, mas aparece no léxico de Rocha de Oliveira, que registra também uma variação, o ferrolhando.", "Na letra de “Revólver” (2019), Flaira Ferro lista passos tradicionais: “Ferrolho, tramela / Rojão, abre-alas / Tesoura, martelo”. O IPHAN cita esses versos no parecer de revalidação do frevo como patrimônio (2021)."],
+    como: "Na descrição de Rocha de Oliveira: com as pernas bem abertas e o peso dividido entre as duas, um pé fica na meia-ponta e o outro no calcanhar, e eles trocam de posição sem o corpo sair do lugar. As pernas e o quadril giram com os pés, o peito não. Da troca simultânea nascem pequenos saltos.",
+    fontes: `${TESE}, p. 267, 268 e 450; IPHAN, Parecer Técnico 34/2021.`,
+  },
+  "faz-que-vai-mas-nao-vai": {
+    nome: "Faz que vai mas não vai", numero: 13, video: "DeSmjNLnBL8",
+    historia: ["É o 33º dos 40 passos básicos do método de Nascimento do Passo. O nome também deu título à dissertação de Jefferson Elias de Figueirêdo, “Faz que vai, mas não vai: frevo e história da dança” (UFBA, 2020)."],
+    fontes: `Série Frevo Online (Júnior Viégas, 2019); ${TESE}, p. 231.`,
+  },
+  "saci-perere": {
+    nome: "Saci-pererê", numero: 14, video: "yDdGAwuWZaI",
+    historia: ["O nome vem do saci, o menino de uma perna só, de cachimbo e gorro vermelho, das lendas brasileiras. É o 16º dos 40 passos básicos do método de Nascimento do Passo. Segundo Rocha de Oliveira, era praticado sempre nas aulas, mas pouco usado nos solos de frevo."],
+    como: "Na descrição de Rocha de Oliveira: uma perna fica dobrada, com o pé enganchado atrás do joelho da outra. O joelho da perna dobrada comanda o giro do quadril, e a perna de apoio salta e gira junto. O peito fica firme.",
+    fontes: `${TESE}, p. 231, 269 e 270.`,
+  },
+  "pernada": {
+    nome: "Pernada", numero: 19, video: "tnv_eO2_3V4",
+    historia: ["Fecha a lista dos 40 passos básicos do método de Nascimento do Passo. Existe pernada também na capoeira, mas Rocha de Oliveira observa que, apesar do nome igual, os movimentos são bem diferentes.", "Para ela, passos como a pernada, o rojão e o abre-alas podem ter nascido da necessidade do passista de garantir o seu espaço na multidão do Carnaval."],
+    fontes: `${TESE}, p. 231, 368 e 389.`,
+  },
+  "abre-alas": {
+    nome: "Abre-alas", numero: 36, video: "lBbXxmXV178",
+    historia: ["Abrir alas é abrir caminho. Rocha de Oliveira sugere que o passo nasceu da necessidade do passista de garantir o seu espaço no meio da multidão. É o 39º dos 40 passos básicos do método de Nascimento do Passo.", "Na letra de “Revólver” (2019), Flaira Ferro lista passos tradicionais: “Ferrolho, tramela / Rojão, abre-alas / Tesoura, martelo”. O IPHAN cita esses versos no parecer de revalidação do frevo como patrimônio (2021)."],
+    como: "Na descrição de Rocha de Oliveira: as pernas ficam abertas e dobradas, com o peso dividido entre as duas, e os braços se estendem para a frente com força, como se o passista desse socos no ar.",
+    fontes: `${TESE}, p. 231, 261 e 262; IPHAN, Parecer Técnico 34/2021.`,
+  },
+  "tramela-de-lado": {
+    nome: "Tramela de lado", numero: 51, video: "UKB762NRgu0",
+    historia: ["Tramela é a peça de madeira que gira num prego para fechar a porta. Na série Frevo Online, é a primeira de cinco variações (51 a 55).", "Na letra de “Revólver” (2019), Flaira Ferro lista passos tradicionais: “Ferrolho, tramela / Rojão, abre-alas / Tesoura, martelo”. O IPHAN cita esses versos no parecer de revalidação do frevo como patrimônio (2021)."],
+    como: "Na descrição que Rocha de Oliveira faz da tramela: o passista sai de cócoras, com os braços esticados para o alto. Ao subir, as pernas se abrem, um pé no calcanhar e o outro na meia-ponta, e os braços descem para trás. O passo é feito uma vez para cada lado.",
+    fontes: `${TESE}, p. 260, 261 e 266.`,
+  },
+  "tramela-de-frente": {
+    nome: "Tramela de frente", numero: 53, video: "32y4c7XLMDU",
+    historia: ["Variação da tramela na série Frevo Online, que traz também a de lado, a cruzada e as versões passando. O léxico de Rocha de Oliveira registra a tramela, a tramela de dois lados e o tramelando."],
+    fontes: `Série Frevo Online (Júnior Viégas, 2019); ${TESE}, p. 260, 261 e 449 a 452.`,
+  },
+  "parafuso": {
+    nome: "Parafuso", numero: 28, video: "HZ1jy2z28Bs",
+    historia: ["Está entre os cinco passos que Nascimento do Passo chamava de tradicionais, os mais conhecidos antes de ele abrir sua escola de frevo, em 1973: tesoura, parafuso, saca-rolha, dobradiça e chã de barriguinha."],
+    fontes: `${TESE}, p. 311 e apêndice II.`,
+  },
+  "girassol": {
+    nome: "Girassol", numero: 30, video: "gEzzI2XKWMY",
+    historia: ["Passo da série Frevo Online. O nome não aparece no léxico de 84 passos de Rocha de Oliveira nem entre os 40 passos básicos do método de Nascimento do Passo."],
+    fontes: `Série Frevo Online (Júnior Viégas, 2019); ${TESE}, p. 231 e apêndice II.`,
+  },
+  "cha-de-barriguinha": {
+    nome: "Chã de barriguinha", numero: 32, video: "_QOK_QUXBzI",
+    historia: ["O nome brinca com a barriga que vai para a frente durante o passo. Deriva da dobradiça, que vem logo antes dela na série Frevo Online: vale ver as duas lado a lado.", "Está também entre os cinco passos que Nascimento do Passo chamava de tradicionais, com a tesoura, o parafuso, a saca-rolha e a dobradiça."],
+    como: "Na descrição de Rocha de Oliveira: o peso passa dos dois calcanhares para as duas meias-pontas, como na dobradiça, mas com as pernas abertas. O corpo vai para trás e para a frente com os pés, e esse balanço cresce até virar o centro do passo.",
+    fontes: `${TESE}, p. 281, 282 e 311.`,
+  },
 };
-const ORDEM = ["tesoura", "tesoura-ponta-calcanhar", "tesoura-passando", "tesoura-dupla", "tesoura-dupla-passando", "dobradica"];
+// Cada passo pesa uns 400 KB: só a tesoura vem com a página, os outros chegam quando são abertos.
+const pedidos = {};
+function carregarPasso(s) {
+  if (window.PASSOS[s]) return Promise.resolve();
+  return pedidos[s] ||= new Promise((ok, erro) => {
+    const sc = document.createElement("script");
+    sc.src = `passos/${s}.js`;
+    sc.onload = () => ok();
+    sc.onerror = () => { delete pedidos[s]; sc.remove(); erro(new Error(`não carregou passos/${s}.js`)); };
+    document.head.append(sc);
+  });
+}
 
 // ---------- Cena ----------
 const COR = {
@@ -915,7 +982,7 @@ function montarCatalogo() {
       const bNome = document.createElement("button");
       bNome.className = "nome";
       bNome.textContent = p.nome;
-      if (p.animacao) { const m = document.createElement("span"); m.className = "marca-danca"; m.textContent = " dança"; bNome.append(m); }
+      if (p.animacao) { const m = document.createElement("span"); m.className = "marca-danca"; m.textContent = "dança"; bNome.append(" ", m); }
       bNome.addEventListener("click", () => { location.hash = "passo-" + p.id; });
       li.append(num, bNome);
       if (p.animacao && POR_ID[atual]?.animacao && p.id !== atual) {
@@ -924,7 +991,14 @@ function montarCatalogo() {
         bLado.textContent = "Lado a lado";
         bLado.setAttribute("aria-pressed", comparar === p.animacao);
         bLado.setAttribute("aria-label", `Comparar ${p.nome} lado a lado`);
-        bLado.addEventListener("click", () => { comparar = comparar === p.animacao ? null : p.animacao; aplicar(); });
+        bLado.addEventListener("click", async () => {
+          if (comparar === p.animacao) { comparar = null; aplicar(); return; }
+          const de = atual;
+          await carregarPasso(p.animacao);
+          if (atual !== de) return;
+          comparar = p.animacao;
+          aplicar();
+        });
         li.append(bLado);
       } else li.append(document.createElement("span"));
       ul.append(li);
@@ -1047,9 +1121,16 @@ function rota() {
     if (h === "creditos") document.getElementById("creditos").scrollIntoView();
     return;
   }
+  const p = POR_ID[id];
+  if (p.animacao && !window.PASSOS[p.animacao]) {
+    // Espera o movimento chegar; se a pessoa já foi para outro lugar, deixa para lá.
+    carregarPasso(p.animacao).then(() => { if (location.hash === "#" + h) rota(); }, () => {
+      if (location.hash === "#" + h) for (const el of ["subtitulo", "contagem"]) document.getElementById(el).textContent = "A animação não carregou. Confira a internet e abra o passo de novo.";
+    });
+    return;
+  }
   grade.hidden = true;
   atual = id;
-  const p = POR_ID[id];
   if (p.animacao) {
     document.body.classList.remove("sem-anim");
     document.getElementById("semanimacao").hidden = true;

@@ -131,6 +131,11 @@ PRONTOS = {
     "tesoura": "tesoura", "tesoura com ponta de pe e calcanhar": "tesoura-ponta-calcanhar",
     "tesoura passando": "tesoura-passando", "tesoura dupla": "tesoura-dupla",
     "tesoura dupla passando": "tesoura-dupla-passando", "dobradica": "dobradica",
+    "ponta de pe e calcanhar": "ponta-de-pe-e-calcanhar", "ferrolho": "ferrolho",
+    "faz que vai mas nao vai": "faz-que-vai-mas-nao-vai", "saci perere": "saci-perere",
+    "parafuso": "parafuso", "girassol": "girassol",
+    "cha de barriguinha": "cha-de-barriguinha", "pernada": "pernada", "abre alas": "abre-alas",
+    "tramela de lado": "tramela-de-lado", "tramela de frente": "tramela-de-frente",
 }
 
 

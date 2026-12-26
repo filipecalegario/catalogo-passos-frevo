@@ -1,0 +1,13 @@
+# Recortes da leva de 26/12/2026. Refazer um: grep '^ferrolho ' ferramentas/recortes.txt | xargs -L1 bash -c '.venv/bin/python ferramentas/processar.py $0 videos/$1.mp4 ${@:2}'
+# slug video inicio fim [ciclo_de ciclo_ate [ciclo_min ciclo_max]] [opções]
+ponta-de-pe-e-calcanhar loWi2K0K_Zc 22.8 53.2
+ferrolho jqDlbb4TQ3w 21 44.3
+faz-que-vai-mas-nao-vai DeSmjNLnBL8 22.8 52.5 41.6 46 0.7 2
+saci-perere yDdGAwuWZaI 23 53.5
+pernada tnv_eO2_3V4 21 53.5
+abre-alas lBbXxmXV178 21 51.8 40.4 45.6 1.2 3 --nivelar
+tramela-de-lado UKB762NRgu0 21 53.5 46.8 53.3 2 3.4
+tramela-de-frente 32y4c7XLMDU 21 51.8 44.6 51.2 1.5 2.5
+parafuso HZ1jy2z28Bs 24.5 52.7 43.5 52.5 0.7 2.6 --plantar
+cha-de-barriguinha _QOK_QUXBzI 21.6 53.1 46 52.9 0.7 2.5
+girassol gEzzI2XKWMY 20.3 53.1 45 53 1 4 --plantar
