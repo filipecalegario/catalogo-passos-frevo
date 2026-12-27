@@ -244,7 +244,7 @@
     <div class="sobre">
       <div><h3>O que é o frevo</h3><p>Música e dança que nasceram nas ruas do Recife no fim do século XIX, com as bandas militares e os capoeiras que iam à frente delas. A dança se chama passo, e quem dança é passista. O frevo é Patrimônio Cultural do Brasil desde 2007 e, desde 2012, está na lista da UNESCO de patrimônio imaterial da humanidade.</p></div>
       <div><h3>Como foi feito</h3><p>As listas de passos de três fontes foram reunidas numa só, e cada nome ganhou um ícone. Nos passos animados, um programa de visão computacional acompanha o corpo do passista no vídeo, quadro a quadro, e o boneco repete o movimento. Agentes de inteligência artificial ajudaram na pesquisa, no código e nos desenhos.</p></div>
-      <div><h3>O que vem depois</h3><p>Por enquanto, <span id="n-anim">17</span> passos dançam em 3D: os que têm um triângulo vermelho na grade. A ideia é animar outros aos poucos. Enquanto isso, a ficha de cada passo da série Frevo Online leva ao vídeo dele.</p></div>
+      <div><h3>O que vem depois</h3><p>Por enquanto, <span id="n-anim">46</span> passos dançam em 3D: os que têm um triângulo vermelho na grade. A ideia é animar outros aos poucos. Enquanto isso, a ficha de cada passo da série Frevo Online leva ao vídeo dele.</p></div>
       <div><h3>Onde aprender a dançar</h3><p>Em casa, com os vídeos do <a href="https://www.youtube.com/channel/UC0D5khEg76vvEaVGpmFKbwQ" target="_blank" rel="noopener">Frevo Online</a>. No Recife, na <a href="https://escoladefrevo.recife.pe.gov.br/" target="_blank" rel="noopener">Escola Municipal de Frevo</a>, nas oficinas do <a href="https://pacodofrevo.org.br/" target="_blank" rel="noopener">Paço do Frevo</a> e nas aulas abertas dos <a href="https://www.instagram.com/guerreirosdopasso/" target="_blank" rel="noopener">Guerreiros do Passo</a>. Confira dias e horários com cada um.</p></div>
     </div>
     <h3 class="fontes-tit">De onde vêm os passos</h3>
@@ -423,6 +423,159 @@ const FICHAS = {
     como: "Na descrição de Rocha de Oliveira: o peso passa dos dois calcanhares para as duas meias-pontas, como na dobradiça, mas com as pernas abertas. O corpo vai para trás e para a frente com os pés, e esse balanço cresce até virar o centro do passo.",
     fontes: `${TESE}, p. 281, 282 e 311.`,
   },
+  "pontinha-de-pe": {
+    nome: "Pontinha de pé", numero: 2, video: "feYlExiqX44",
+    historia: ["É o 19º dos 40 passos básicos do método de Nascimento do Passo.", "Um dos entrevistados da tese de Rocha de Oliveira põe este passo na família da ponta de pé e calcanhar, a maior de todas segundo ele."],
+    fontes: `${TESE}, p. 231, 313 e apêndice II.`,
+  },
+  "trocadilho": {
+    nome: "Trocadilho", numero: 3, video: "7ZRry0Ogsh4",
+    historia: ["Deriva da ponta de pé e calcanhar, feita uma vez só para cada lado: a cada troca de pé, o corpo muda também de direção. É o 18º dos 40 passos básicos do método de Nascimento do Passo."],
+    como: "Na descrição de Rocha de Oliveira: os joelhos ficam um pouco dobrados, o quadril vai para a frente e o tronco se inclina para trás. Um braço fica no alto e o outro desce junto ao corpo. Nos solos, o giro costuma ser saltado.",
+    fontes: `${TESE}, p. 231, 280 e 281.`,
+  },
+  "cruzeta": {
+    nome: "Cruzeta", numero: 4, video: "6YLzata8I_Q",
+    historia: ["O nome vem da cruz que pernas, braços e tronco desenham juntos. Segundo Rocha de Oliveira, nasce do pontilhando, do momento em que o peso passa de um pé para o outro."],
+    como: "Na descrição de Rocha de Oliveira: o tronco se inclina um pouco para a frente e gira para o lado em que o calcanhar toca o chão. Os braços balançam no sentido contrário ao da perna.",
+    fontes: `${TESE}, p. 287 e apêndice II.`,
+  },
+  "chutando-de-frente": {
+    nome: "Chutando de frente", numero: 5, video: "okfG8f-j5bc",
+    historia: ["É o 22º dos 40 passos básicos do método de Nascimento do Passo. Na série Frevo Online, divide o vídeo com o chutando de lado."],
+    fontes: `${TESE}, p. 231 e apêndice II.`,
+  },
+  "chutando-de-lado": {
+    nome: "Chutando de lado", numero: 6, video: "okfG8f-j5bc",
+    historia: ["É o 23º dos 40 passos básicos do método de Nascimento do Passo. Rocha de Oliveira sugere que passos assim podem ter nascido da necessidade do passista de se proteger e garantir espaço na multidão.", "Ela viu duas maneiras de fazer: na escola de Nascimento, o chute cruza a frente do corpo; na aula de Ângelo Madureira, a perna abria para o próprio lado."],
+    como: "Na descrição de Rocha de Oliveira: a perna direita chuta para a frente e para a esquerda, e a esquerda, para a direita. O quadril gira com o chute, o peito continua de frente, e o tronco se torce.",
+    fontes: `${TESE}, p. 231, 262, 263 e 389.`,
+  },
+  "passa-passa-em-cima": {
+    nome: "Passa-passa em cima", numero: 6, video: "XI4JKgAxihU",
+    historia: ["Passa-passa é passar a sombrinha por baixo da perna. Os passos desse tipo surgiram quando a sombrinha encolheu: as pequenas e coloridas começaram a ser vendidas no Recife a partir do fim dos anos 1970.", "A série Frevo Online repete o número 6 neste passo e no chutando de lado. É o 27º dos 40 passos básicos do método de Nascimento do Passo."],
+    fontes: `${TESE}, p. 231, 296 a 298.`,
+  },
+  "na-onda-do-passo": {
+    nome: "Na onda do passo", numero: 7, video: "7Egcf38GIRs",
+    historia: ["Aparece como onda do passo na lista dos 40 passos básicos do método de Nascimento do Passo, em 15º lugar."],
+    fontes: `${TESE}, p. 231 e apêndice II.`,
+  },
+  "banho-de-mar-para-frente": {
+    nome: "Banho de mar para frente", numero: 8, video: "fKWX8SJEA80",
+    historia: ["O nome lembra quem nada no mar: em inglês, Rocha de Oliveira o traduz como nadar para a frente. É o 35º dos 40 passos básicos do método de Nascimento do Passo."],
+    fontes: `${TESE}, p. 231 e 266.`,
+  },
+  "banho-de-mar-para-tras": {
+    nome: "Banho de mar para trás", numero: 9, video: "och6Ple9X0o",
+    historia: ["Par do banho de mar para frente: agora é como nadar de costas. É o 36º dos 40 passos básicos do método de Nascimento do Passo."],
+    fontes: `${TESE}, p. 231 e 266.`,
+  },
+  "guerreiro": {
+    nome: "Guerreiro", numero: 10, video: "yq59LaLFfo4",
+    historia: ["Um dos poucos passos que levam o passista longe. Na escola de Nascimento do Passo, o grupo todo costumava sair de cena com ele ou com o rojão, em fila, na formação chamada de cobra ou cordão, boa para cortar a multidão.", "É o 37º dos 40 passos básicos do método."],
+    como: "Na descrição de Rocha de Oliveira: braços e pernas vão para a frente e para trás ao mesmo tempo. Pode ser feito no lugar ou andando.",
+    fontes: `${TESE}, p. 231, 255 e 256.`,
+  },
+  "chapa-quente": {
+    nome: "Chapa-quente", numero: 11, video: "R7sYtKu2xOs",
+    historia: ["O chão do Recife no Carnaval é uma chapa quente. Rocha de Oliveira conta que muita gente explica assim os saltos do frevo: quem dançava descalço não podia parar o pé no lugar.", "É o 21º dos 40 passos básicos do método de Nascimento do Passo."],
+    como: "Na descrição de Rocha de Oliveira: as pernas vão à frente, uma de cada vez, e tocam o chão com o calcanhar, com os braços em direções opostas. A cada toque o passista muda de frente, até dar a volta completa.",
+    fontes: `${TESE}, p. 231, 256, 257 e 285.`,
+  },
+  "pontilhando": {
+    nome: "Pontilhando", numero: 15, video: "W3Nj5EcJXkc",
+    historia: ["É o 20º dos 40 passos básicos do método de Nascimento do Passo. Dele deriva a cruzeta."],
+    como: "Na descrição de Rocha de Oliveira: uma perna toca o chão com o calcanhar, ora de um lado, ora do outro, enquanto a perna de apoio salta a cada tempo. O quadril acompanha, o peito fica firme, e os braços balançam ao contrário da perna.",
+    fontes: `${TESE}, p. 231, 286 e 287.`,
+  },
+  "alegria-no-salao": {
+    nome: "Alegria no salão", numero: 16, video: "Ns09BHEJUn4",
+    historia: ["No léxico de Rocha de Oliveira, aparece como alegria de salão."],
+    fontes: `${TESE}, apêndice II.`,
+  },
+  "passo-do-bebado-ou-bico-de-papagaio": {
+    nome: "Passo do bêbado ou bico de papagaio", numero: 17, video: "Y3ssZ2HygQ4",
+    historia: ["A série Frevo Online junta os dois nomes; o léxico de Rocha de Oliveira traz um verbete para cada um. O passo do bêbado imita um bêbado que cai no passo. O bico de papagaio é o 7º dos 40 passos básicos do método de Nascimento do Passo."],
+    como: "Na descrição de Rocha de Oliveira: o bico de papagaio é uma exceção entre os passos de frevo, que quase nunca recuam. Uma perna dá um passo largo para trás, e a outra vai atrás dela.",
+    fontes: `${TESE}, p. 231, 258, 273 e apêndice II.`,
+  },
+  "gaveta": {
+    nome: "Gaveta", numero: 18, video: "Fc7xZuJ0Pts",
+    historia: ["É o 32º dos 40 passos básicos do método de Nascimento do Passo."],
+    fontes: `${TESE}, p. 231 e apêndice II.`,
+  },
+  "pernada-passando": {
+    nome: "Pernada passando", numero: 20, video: "NAG2feaZ-O8",
+    historia: ["Variação da pernada, que vem logo antes dela na série Frevo Online: vale ver as duas lado a lado."],
+    fontes: `Série Frevo Online (Júnior Viégas, 2019).`,
+  },
+  "picadinho": {
+    nome: "Picadinho", numero: 26, video: "dDWBlKplQ9o",
+    historia: ["Passo da série Frevo Online. O nome não aparece no léxico de 84 passos de Rocha de Oliveira nem entre os 40 passos básicos do método de Nascimento do Passo."],
+    fontes: `Série Frevo Online (Júnior Viégas, 2019); ${TESE}, p. 231 e apêndice II.`,
+  },
+  "passeando-na-pracinha": {
+    nome: "Passeando na pracinha", numero: 27, video: "t2SOivwsjik",
+    historia: ["Serve para chegar e para ir embora: o passista entra com ele no meio da roda, faz o solo e sai com ele, abrindo espaço para o próximo."],
+    como: "Na descrição de Rocha de Oliveira: é uma caminhada saltada, de passos cruzados, na meia-ponta e com os joelhos dobrados. Os passos são curtinhos, um para cada tempo da música.",
+    fontes: `${TESE}, p. 255, 256 e apêndice II.`,
+  },
+  "espantalho": {
+    nome: "Espantalho", numero: 29, video: "-P1Jw9KnkhQ",
+    historia: ["Passo da série Frevo Online. O nome não aparece no léxico de 84 passos de Rocha de Oliveira nem entre os 40 passos básicos do método de Nascimento do Passo."],
+    fontes: `Série Frevo Online (Júnior Viégas, 2019); ${TESE}, p. 231 e apêndice II.`,
+  },
+  "massape": {
+    nome: "Massapê", numero: 33, video: "AKFNtO0V2-M",
+    historia: ["Massapê é a terra escura e pegajosa dos canaviais de Pernambuco.", "Um dos entrevistados da tese de Rocha de Oliveira põe este passo na família da ponta de pé e calcanhar, a maior de todas segundo ele."],
+    fontes: `Série Frevo Online (Júnior Viégas, 2019); ${TESE}, p. 313.`,
+  },
+  "sapateando-no-gelo": {
+    nome: "Sapateando no gelo", numero: 34, video: "RHjwhoZ9wgo",
+    historia: ["Passo da série Frevo Online, vizinho do pisando em brasa. O nome não aparece no léxico de 84 passos de Rocha de Oliveira nem entre os 40 passos básicos do método de Nascimento do Passo."],
+    fontes: `Série Frevo Online (Júnior Viégas, 2019); ${TESE}, p. 231 e apêndice II.`,
+  },
+  "pisando-em-brasa": {
+    nome: "Pisando em brasa", numero: 35, video: "KaPYzC-ETS8",
+    historia: ["Rocha de Oliveira o põe entre os passos básicos que já bastam para o folião se divertir, com a ponta de pé e calcanhar, a tesoura e o passeando na pracinha. Básico, avisa ela, não quer dizer fácil."],
+    fontes: `${TESE}, p. 328 e apêndice II.`,
+  },
+  "rojao": {
+    nome: "Rojão", numero: 37, video: "qTqKQxsxO6w",
+    historia: ["Junto com o guerreiro, era o passo com que o grupo da escola de Nascimento do Passo saía de cena, em fila. Rocha de Oliveira sugere que ele pode ter nascido da necessidade do passista de garantir o seu espaço na multidão.", "É o 38º dos 40 passos básicos do método.", "Na letra de “Revólver” (2019), Flaira Ferro lista passos tradicionais: “Ferrolho, tramela / Rojão, abre-alas / Tesoura, martelo”. O IPHAN cita esses versos no parecer de revalidação do frevo como patrimônio (2021)."],
+    fontes: `${TESE}, p. 231, 256 e 389; IPHAN, Parecer Técnico 34/2021.`,
+  },
+  "metro-de-superficie": {
+    nome: "Metrô de superfície", numero: 38, video: "6NkD4Endpj8",
+    historia: ["Nascimento do Passo o citava entre os passos criados depois que ele abriu sua escola, em 1973. É o 10º dos 40 passos básicos do método e tem um parente que se dança agachado, o metrô subterrâneo."],
+    fontes: `${TESE}, p. 231, 298, 311 e 312.`,
+  },
+  "tubarao": {
+    nome: "Tubarão", numero: 39, video: "KHus9_YsHoE",
+    historia: ["Na série Frevo Online, vem entre o metrô de superfície e o metrô com tubarão, que junta os dois. O nome não aparece no léxico de 84 passos de Rocha de Oliveira nem entre os 40 passos básicos do método de Nascimento do Passo."],
+    fontes: `Série Frevo Online (Júnior Viégas, 2019); ${TESE}, p. 231 e apêndice II.`,
+  },
+  "metro-com-tubarao": {
+    nome: "Metrô com tubarão", numero: 40, video: "xb3HlV-96cA",
+    historia: ["Junta os dois passos que vêm antes dele na série Frevo Online: o metrô de superfície (38) e o tubarão (39)."],
+    fontes: `Série Frevo Online (Júnior Viégas, 2019).`,
+  },
+  "tramela-de-lado-passando": {
+    nome: "Tramela de lado passando", numero: 52, video: "1aWoy96DUxI",
+    historia: ["Variação da tramela de lado, que vem logo antes dela na série Frevo Online: vale ver as duas lado a lado."],
+    fontes: `Série Frevo Online (Júnior Viégas, 2019).`,
+  },
+  "tramela-de-frente-passando": {
+    nome: "Tramela de frente passando", numero: 54, video: "U5R1IouRs8k",
+    historia: ["Variação da tramela de frente, que vem logo antes dela na série Frevo Online: vale ver as duas lado a lado."],
+    fontes: `Série Frevo Online (Júnior Viégas, 2019).`,
+  },
+  "tramela-cruzada": {
+    nome: "Tramela cruzada", numero: 55, video: "VVlyYgkMwgI",
+    historia: ["Fecha a série Frevo Online e a família da tramela, que vai do 51 ao 55."],
+    fontes: `Série Frevo Online (Júnior Viégas, 2019).`,
+  },
 };
 // Cada passo pesa uns 400 KB: só a tesoura vem com a página, os outros chegam quando são abertos.
 const pedidos = {};
@@ -491,9 +644,26 @@ function terreiro(x) {
     new THREE.Vector3(-0.15, 0.002, 0), new THREE.Vector3(0.15, 0.002, 0),
     new THREE.Vector3(0, 0.002, -0.15), new THREE.Vector3(0, 0.002, 0.15),
   ]), linhaMat));
+  // Esteira: nos passos que andam, estas riscas correm dentro do círculo no sentido contrário.
+  g.userData.riscas = Array.from({ length: 5 }, () => {
+    const r = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0.002, -1), new THREE.Vector3(0, 0.002, 1)]), linhaMat);
+    r.visible = false;
+    g.add(r);
+    return r;
+  });
   g.position.x = x;
   cena.add(g);
   return g;
+}
+// Põe as riscas no lugar para o tanto que o passista já andou (em metros).
+function correrChao(g, andou, anda) {
+  const n = g.userData.riscas.length, passo = 1.6 / n;
+  g.userData.riscas.forEach((r, i) => {
+    r.visible = anda;
+    const x = ((((i * passo - andou) % 1.6) + 1.6) % 1.6) - 0.8;
+    r.position.x = x;
+    r.scale.z = Math.sqrt(Math.max(0.64 - x * x, 1e-6));
+  });
 }
 
 // ---------- Tema ----------
@@ -717,6 +887,13 @@ class Boneco {
     this.dir = fonte.sombrinha_dir;
     this.dur = this.quadros.length / this.fps;
     this.tempo = 0;
+    this.andou = 0;
+    // Quanto o passista anda de lado em um ciclo, em metros. O ciclo é gravado sem esse
+    // deslocamento; quando ele é grande, é o chão que corre (ver correrChao).
+    const c = d.ciclo, iq = [this.P.quadril_e * 3, this.P.quadril_d * 3];
+    const fim = d.quadros[Math.min(c.fim, d.quadros.length - 1)], ini = d.quadros[c.inicio];
+    const deriva = iq.reduce((v, i) => v + (fim[i] - ini[i]) / 2000, 0);
+    this.velChao = laco === "ciclo" && Math.abs(deriva) > 0.2 ? deriva / this.dur : 0;
     this.ultimo = -1;
     this.polo = {};
     this.pool.forEach((m) => { m.visible = false; });
@@ -754,8 +931,11 @@ class Boneco {
     this.posar(pts);
     this.posarSombrinha(k, tocando ? dt : 0);
     this.pisar(k);
+    const avanco = tocando ? this.velChao * dt : 0;
+    this.andou += avanco;
     for (const m of this.pool) {
       if (!m.visible) continue;
+      m.position.x -= avanco;
       m.userData.vida -= (tocando ? dt : 0) / 4;
       m.material.opacity = Math.max(m.userData.vida, 0) * 0.75;
       if (m.userData.vida <= 0) m.visible = false;
@@ -1249,7 +1429,10 @@ function ajustarLetreiro() {
   const r = palco.getBoundingClientRect();
   const estreito = r.width < 700;
   const comparando = document.getElementById("letreiro").classList.contains("comparando");
-  const maxL = estreito ? r.width - 48 : Math.min(r.width * 0.5, r.width - 420);
+  // Com os botões de vista em cima, o título vai só até onde eles começam.
+  const b = document.querySelector(".vistas").getBoundingClientRect();
+  const livre = b.top - r.top < 100 ? b.left - r.left - 40 : r.width - 48;
+  const maxL = estreito ? r.width - 48 : Math.min(r.width * 0.5, livre);
   const maxA = r.height * (comparando ? 0.17 : 0.24);
   let tam = Math.min(comparando ? 74 : 144, r.width * (comparando ? 0.05 : 0.1));
   h1.style.fontSize = `${tam}px`;
@@ -1301,6 +1484,8 @@ renderer.setAnimationLoop(() => {
   if (tocando) { principal.tempo += dt; if (comparar) segundo.tempo += dt; }
   principal.atualizar(dt, tocando);
   if (comparar) segundo.atualizar(dt, tocando);
+  correrChao(terreiros[0], principal.andou, principal.velChao !== 0);
+  if (comparar) correrChao(terreiros[1], segundo.andou, segundo.velChao !== 0);
 
   // Câmera: sozinho, acompanha de leve o passista; lado a lado, fica no meio.
   const alvoX = comparar ? 0 : principal.quadril.x;

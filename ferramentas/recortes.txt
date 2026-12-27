@@ -11,3 +11,33 @@ tramela-de-frente 32y4c7XLMDU 21 51.8 44.6 51.2 1.5 2.5
 parafuso HZ1jy2z28Bs 24.5 52.7 43.5 52.5 0.7 2.6 --plantar
 cha-de-barriguinha _QOK_QUXBzI 21.6 53.1 46 52.9 0.7 2.5
 girassol gEzzI2XKWMY 20.3 53.1 45 53 1 4 --plantar
+# Leva de 27/12/2026 (com o filtro de saltos)
+pontinha-de-pe feYlExiqX44 22.8 50.8 41 50.6 0.7 3
+trocadilho 7ZRry0Ogsh4 22.0 50.8 42 50.7 1 3.4
+cruzeta 6YLzata8I_Q 22.7 50.0
+chutando-de-frente okfG8f-j5bc 20.6 51.7 24 31.6 1.2 5
+passa-passa-em-cima XI4JKgAxihU 20.8 50.6 --passa-mao
+na-onda-do-passo 7Egcf38GIRs 18.5 52.8 44 52.7 3 4.6
+banho-de-mar-para-frente fKWX8SJEA80 22.2 43.1
+banho-de-mar-para-tras och6Ple9X0o 18.4 41.0 29.8 35.4 0.7 1.9
+guerreiro yq59LaLFfo4 22.3 41.1
+chapa-quente R7sYtKu2xOs 22.7 52.7 42 52.5
+pontilhando W3Nj5EcJXkc 22.9 52.6 42 52.4
+alegria-no-salao Ns09BHEJUn4 22.3 53.5 42 53.3
+passo-do-bebado-ou-bico-de-papagaio Y3ssZ2HygQ4 21.3 52.5 43 52.3
+gaveta Fc7xZuJ0Pts 22.9 53.2 43 53
+pernada-passando NAG2feaZ-O8 21.9 53.5 46.5 53.3 --passa-mao
+picadinho dDWBlKplQ9o 20.4 51.8 42 51.6
+passeando-na-pracinha t2SOivwsjik 21.0 52.7 40 52.5
+espantalho -P1Jw9KnkhQ 21.9 53.1 44 52.9 --plantar
+massape AKFNtO0V2-M 20.4 51.7 42 51.5
+sapateando-no-gelo RHjwhoZ9wgo 20.1 49.2 41 49
+pisando-em-brasa KaPYzC-ETS8 19.7 53.2 43 53
+rojao qTqKQxsxO6w 20.4 52.5 44 52.3 --plantar-parado
+metro-de-superficie 6NkD4Endpj8 19.9 52.3 43.5 52.1 --passa-mao
+tubarao KHus9_YsHoE 21.0 53.5 45.5 53.3 --passa-mao
+metro-com-tubarao xb3HlV-96cA 21.0 53.3 44 53.1 --passa-mao
+tramela-de-lado-passando 1aWoy96DUxI 20.5 52.9 45 52.7 1.2 4 --passa-mao
+tramela-de-frente-passando U5R1IouRs8k 20.6 51.0 44 50.8 1.2 4 --passa-mao
+tramela-cruzada VVlyYgkMwgI 20.2 52.5 45 52.3 1.2 4
+chutando-de-lado okfG8f-j5bc 20.6 51.7 43 51.6

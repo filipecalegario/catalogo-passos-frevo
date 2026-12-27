@@ -1,7 +1,7 @@
 """Transforma a pose bruta do MediaPipe em movimento pronto para o boneco.
 
 Uso: .venv/bin/python ferramentas/processar.py <slug> <video> <inicio_s> <fim_s>
-     [<ciclo_de_s> <ciclo_ate_s> [<ciclo_min_s> <ciclo_max_s>]] [--nivelar] [--plantar]
+     [<ciclo_de_s> <ciclo_ate_s> [<ciclo_min_s> <ciclo_max_s>]] [--nivelar] [--plantar] [--passa-mao] [--plantar-parado]
 
 Passos: corta o trecho dançado, preenche falhas, suaviza, impõe comprimento fixo
 aos ossos, recupera o deslocamento do corpo pela imagem (o MediaPipe dá a pose
@@ -112,7 +112,7 @@ def cores_uteis(cap, quadros, img, larg, alt):
     return uteis, camisa
 
 
-def mao_da_sombrinha(video: str, quadros: np.ndarray, img: np.ndarray, larg: int, alt: int, fps: float):
+def mao_da_sombrinha(video: str, quadros: np.ndarray, img: np.ndarray, larg: int, alt: int, fps: float, troca_s: float = 0.3):
     """Para cada quadro, compara a quantidade de cor da sombrinha perto de cada punho.
 
     A mão é escolhida para o trecho todo de uma vez (Viterbi): só troca quando a outra
@@ -154,7 +154,7 @@ def mao_da_sombrinha(video: str, quadros: np.ndarray, img: np.ndarray, larg: int
                 centros[k, m] = [xs.mean() + x0 - x, ys.mean() + y0 - y]
     # Viterbi com dois estados; trocar de mão custa o equivalente a 0,3 s de evidência total.
     peso = contagens / (contagens.sum(1, keepdims=True) + 200)
-    custo_troca = 0.3 * fps
+    custo_troca = troca_s * fps
     n = len(quadros)
     pontos, volta = np.zeros((n, 2)), np.zeros((n, 2), int)
     pontos[0] = peso[0]
@@ -170,16 +170,52 @@ def mao_da_sombrinha(video: str, quadros: np.ndarray, img: np.ndarray, larg: int
     return lado.astype(float), centros[np.arange(n), lado]
 
 
-def plantar_pes(p: np.ndarray) -> np.ndarray:
+def tirar_saltos(mundo: np.ndarray, fps: float, limite: float = 8.5) -> np.ndarray:
+    """Nos quadros borrados o MediaPipe às vezes troca o punho ou o pé de lugar de um
+    quadro para o outro. Onde a ponta do membro passa do limite (m/s), descarta 0,08 s
+    para cada lado e refaz o membro interpolando os vizinhos confiáveis."""
+    m = mundo.copy()
+    folga = max(1, int(round(fps * 0.08)))
+    for ponta, membro in ((15, (13, 15, 17, 19, 21)), (16, (14, 16, 18, 20, 22)),
+                          (27, (25, 27, 29, 31)), (28, (26, 28, 30, 32))):
+        for _ in range(4):
+            vel = np.linalg.norm(np.diff(m[:, ponta], axis=0), axis=1) * fps
+            ruins = np.nonzero(vel > limite)[0]
+            if not len(ruins):
+                break
+            for i in ruins:
+                a, b = max(0, i - folga), min(len(m) - 1, i + 1 + folga)
+                w = np.arange(b - a + 1) / (b - a)
+                w = (w * w * (3 - 2 * w))[:, None]
+                for j in membro:
+                    m[a:b + 1, j] = m[a, j] * (1 - w) + m[b, j] * w
+    return m
+
+
+def pes_parados(px: np.ndarray, m_por_px: float, alt: int, fps: float) -> np.ndarray:
+    """Quanto cada pé (esquerdo, direito) está plantado no vídeo, de 0 a 1: a ponta está
+    na faixa do chão e quase não se mexe. Serve aos passos que vão na direção da câmera,
+    em que o pé de trás aparece mais alto na imagem só por estar mais longe."""
+    pesos = []
+    for ponta in (31, 32):
+        vel = np.linalg.norm(np.gradient(px[:, ponta], axis=0), axis=1) * fps * m_por_px
+        parado = ((vel < 0.6) & (px[:, ponta, 1] > alt * 0.86)).astype(float)
+        parado = median_filter(parado, size=int(fps * 0.1) | 1)
+        n = int(fps * 0.12) | 1
+        pesos.append(np.convolve(parado, np.ones(n) / n, mode="same"))
+    return np.stack(pesos, axis=1)
+
+
+def plantar_pes(p: np.ndarray, pesos=None) -> np.ndarray:
     """Passo em que os dois pés giram no chão: baixa o pé que o MediaPipe deixou no ar
     (perna encoberta pela outra) e refaz o joelho com os ossos do mesmo comprimento."""
     p = p.copy()
-    for quadril, joelho, tornozelo, calcanhar, ponta in ((23, 25, 27, 29, 31), (24, 26, 28, 30, 32)):
+    for lado, (quadril, joelho, tornozelo, calcanhar, ponta) in enumerate(((23, 25, 27, 29, 31), (24, 26, 28, 30, 32))):
         h, k, t = p[:, quadril].copy(), p[:, joelho].copy(), p[:, tornozelo].copy()
         coxa = np.linalg.norm(k - h, axis=1, keepdims=True)
         canela = np.linalg.norm(t - k, axis=1, keepdims=True)
         alvo = t.copy()
-        alvo[:, 1] -= p[:, [calcanhar, ponta], 1].min(1)
+        alvo[:, 1] -= p[:, [calcanhar, ponta], 1].min(1) * (1 if pesos is None else pesos[:, lado])
         eixo = alvo - h
         dist = np.linalg.norm(eixo, axis=1, keepdims=True)
         eixo /= dist
@@ -195,7 +231,8 @@ def plantar_pes(p: np.ndarray) -> np.ndarray:
     return p
 
 
-def main(slug: str, video: str, ini: float, fim: float, *busca: float, nivelar: bool = False, plantar: bool = False) -> None:
+def main(slug: str, video: str, ini: float, fim: float, *busca: float, nivelar: bool = False, plantar: bool = False, passa_mao: bool = False,
+         plantar_parado: bool = False) -> None:
     d = np.load(RAIZ / "dados" / "brutos" / f"{slug}.npz")
     fps = float(d["fps"])
     t = d["t"]
@@ -210,6 +247,7 @@ def main(slug: str, video: str, ini: float, fim: float, *busca: float, nivelar: 
     # Tira os picos (troca de perna de um quadro) e suaviza.
     mundo = median_filter(mundo, size=(5, 1, 1))
     img = median_filter(img, size=(5, 1, 1))
+    mundo = tirar_saltos(mundo, fps)
     janela = int(round(fps * 0.15)) | 1
     mundo = savgol_filter(mundo, janela, 3, axis=0)
     img = savgol_filter(img, janela, 3, axis=0)
@@ -261,9 +299,11 @@ def main(slug: str, video: str, ini: float, fim: float, *busca: float, nivelar: 
     p[..., 1] += y_raiz[:, None]
     if plantar:
         p = plantar_pes(p)
+    if plantar_parado:
+        p = plantar_pes(p, pes_parados(px, m_por_px, alt, fps))
 
     # Sombrinha.
-    lado, vetor = mao_da_sombrinha(video, sel, img, larg, alt, fps)
+    lado, vetor = mao_da_sombrinha(video, sel, img, larg, alt, fps, 0.05 if passa_mao else 0.3)
     lado_s = lado
     vetor = preencher(vetor)
     vetor = savgol_filter(median_filter(vetor, size=(9, 1)), janela, 2, axis=0)
@@ -382,6 +422,7 @@ def fechar_ciclo(q, sd, mao, a, b, emenda: int = 8):
 
 
 if __name__ == "__main__":
-    opcoes = {"--nivelar", "--plantar"} & set(sys.argv)
+    opcoes = {"--nivelar", "--plantar", "--passa-mao", "--plantar-parado"} & set(sys.argv)
     main(sys.argv[1], sys.argv[2], *(float(a) for a in sys.argv[3:] if a not in opcoes),
-         nivelar="--nivelar" in opcoes, plantar="--plantar" in opcoes)
+         nivelar="--nivelar" in opcoes, plantar="--plantar" in opcoes, passa_mao="--passa-mao" in opcoes,
+         plantar_parado="--plantar-parado" in opcoes)

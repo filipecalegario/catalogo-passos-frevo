@@ -27,11 +27,11 @@ A plataforma de visualização e agregação é de Filipe Calegario: a página, 
 
 Abrir https://filipecalegario.github.io/catalogo-passos-frevo/ ou dar dois cliques em `index.html` (abre direto do disco, sem servidor; precisa de internet para o three.js e as fontes). Arrastar gira a câmera, a roda aproxima, espaço pausa, setas andam quadro a quadro. A faixa de baixo mostra quando cada pé está no chão e serve para pular no tempo. Por padrão o boneco repete um ciclo exato do passo; "Trecho inteiro" toca os cerca de 37 segundos do vídeo. No catálogo (painel da direita), "Lado a lado" põe um segundo boneco para comparar.
 
-Passos prontos (17), na numeração do Frevo Online: ponta de pé e calcanhar (1), ferrolho (12), faz que vai mas não vai (13), saci-pererê (14), pernada (19), as cinco tesouras (21 a 25), parafuso (28), girassol (30), dobradiça (31), chã de barriguinha (32), abre-alas (36), tramela de lado (51) e tramela de frente (53). O movimento de cada passo só é baixado quando o passo é aberto.
+Passos prontos (46), na numeração do Frevo Online: 1 a 40 (o 6 aparece duas vezes na série) e 51 a 55. Faltam os passos 41 a 50, quase todos agachados, de joelhos ou com a mão no chão. O movimento de cada passo só é baixado quando o passo é aberto.
 
 Testado e deixado de fora: corrupio (50). No salto a cabeça sai do quadro do vídeo, e na parte de joelhos o boneco não encosta no chão.
 
-Para conferir uma animação contra o vídeo, `ferramentas/conferir.py` põe o boneco e o quadro do vídeo no mesmo instante, em oito pontos do ciclo. Os recortes usados em cada passo da segunda leva estão em `ferramentas/recortes.txt`.
+Para conferir uma animação contra o vídeo, `ferramentas/conferir.py` põe o boneco e o quadro do vídeo no mesmo instante, em oito pontos do ciclo. Os recortes usados a partir da segunda leva estão em `ferramentas/recortes.txt`.
 
 ## A grade de passos
 
@@ -60,4 +60,4 @@ O corpo é o "3D Male Base (Rigged)", manequim liso e sem rosto de orange-juice-
 
 ## Limites conhecidos
 
-A pose vem de uma câmera só: a profundidade é aproximada e os giros (parafuso, corrupio) devem sair piores. A orientação da sombrinha só é conhecida no plano da tela; a inclinação para a câmera é suposta. No modo "Trecho inteiro" há um salto na emenda; no modo ciclo, a emenda ficou menor que o movimento normal entre dois quadros.
+A pose vem de uma câmera só: a profundidade é aproximada e os giros (parafuso, corrupio) devem sair piores. A orientação da sombrinha só é conhecida no plano da tela; a inclinação para a câmera é suposta. Nos movimentos mais rápidos de mão e de pé o vídeo borra: os saltos de leitura são refeitos por interpolação, e ainda pode sobrar um tranco curto. Quando o passo anda para o lado, no modo ciclo o boneco fica no lugar e as linhas do chão correm por baixo dele. No modo "Trecho inteiro" há um salto na emenda; no modo ciclo, a emenda ficou menor que o movimento normal entre dois quadros.
