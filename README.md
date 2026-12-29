@@ -37,7 +37,7 @@ Para conferir uma animação contra o vídeo, `ferramentas/conferir.py` põe o b
 
 A página abre numa grade com 122 passos e manejos, reunidos de três fontes: a série Frevo Online de Júnior Viégas (55 passos, com o 6 repetido), os 40 passos do Método Nascimento do Passo e o léxico de 84 verbetes da tese de Rocha de Oliveira (2003), mais os 12 manejos de sombrinha de Ângelo Madureira registrados nesse léxico. Passo que aparece em mais de uma fonte entra uma vez, com o número da primeira. Cada quadradinho tem um pictograma tirado do nome do passo (`assets/icones.js`, desenhados para este catálogo) e sinais no canto para as variações. Os que têm animação abrem o boneco; os outros abrem a ficha com as fontes e o aviso "Animação em construção". Endereços: `#catalogo` para a grade, `#passo-<id>` para um passo, `#creditos` para os créditos.
 
-A lista unificada sai de `ferramentas/gerar_catalogo.py`, que grava `passos/catalogo.js`. Para corrigir um nome, juntar sinônimos ou ligar um passo novo à sua animação, edite as listas e `PRONTOS` nesse arquivo e rode `python3 ferramentas/gerar_catalogo.py`. Passo novo precisa também de uma entrada em `ICONE_DO_PASSO`.
+A lista unificada sai de `ferramentas/gerar_catalogo.py`, que grava `passos/catalogo.js`. Para corrigir um nome, juntar sinônimos ou ligar um passo novo à sua animação, edite as listas e `PRONTOS` nesse arquivo e rode `python3 ferramentas/gerar_catalogo.py`. Passo novo precisa também de uma entrada em `ICONE_DO_PASSO`. Os desenhos saem de `ferramentas/desenhar_icones.py`, que regrava o bloco `ICONES` de `assets/icones.js`: para mudar ou criar um pictograma, edite o desenho lá e rode `python3 ferramentas/desenhar_icones.py`.
 
 ## Como um passo vira dado
 
