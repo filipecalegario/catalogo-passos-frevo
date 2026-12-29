@@ -42,142 +42,162 @@
     --ceu-alto: #8FD3F2; --ceu-baixo: #F2FAFC; --chao: #E7EEEC;
     --fundo: #F4F8F7; --painel: #8FD6E8; --tinta: #0E2C52; --linha: rgba(14,44,82,.28);
   }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--fundo); color: var(--tinta); font-family: var(--texto); }
-  body { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; grid-template-rows: minmax(0, 1fr) auto; height: 100vh; overflow: hidden; }
+  /* Regras do visual: três tamanhos de letra fora os títulos grandes, espaços de 4 em 4,
+     um botão cheio por tela (tocar), sem bordas em volta de grupos. */
+  :root { --p: .8125rem; --m: 1rem; --g: 1.5rem; --raio: 8px; --margem: clamp(1rem, 4vw, 3rem); }
+  body { --trilho: color-mix(in srgb, var(--tinta) 12%, var(--fundo)); --suave: color-mix(in srgb, var(--tinta) 9%, transparent); }
+  * { box-sizing: border-box; scrollbar-width: thin; }
+  html, body { margin: 0; height: 100%; background: var(--fundo); color: var(--tinta); font: 400 var(--m)/1.5 var(--texto); }
+  body { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; grid-template-rows: minmax(0, 1fr) auto; height: 100vh; overflow: hidden; }
+  h1, h2, h3, p, ul { margin: 0; padding: 0; }
+  ul { list-style: none; }
+  a { color: inherit; text-underline-offset: 3px; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+  .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  h1 { font-family: var(--letreiro); font-weight: 900; line-height: .85; }
+  h2 { font-family: var(--letreiro); font-weight: 700; font-size: var(--g); line-height: 1.1; }
+  h3 { font-size: var(--m); font-weight: 600; }
+
+  /* Escolher um entre vários: sempre o mesmo trilho */
+  .seg { display: inline-flex; gap: 4px; padding: 4px; background: var(--trilho); border-radius: var(--raio); }
+  .seg button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; background: transparent; border-radius: 5px; padding: 4px 12px; min-height: 2rem; font-size: var(--p); font-weight: 600; white-space: nowrap; }
+  .seg button[aria-pressed="true"] { background: var(--fundo); box-shadow: 0 0 0 1.5px var(--tinta); }
+  .seg i { width: 1rem; height: 1rem; border-radius: 50%; }
+  /* Ligar e desligar: sempre caixinha de marcar */
+  .modos { position: absolute; right: 16px; bottom: 16px; display: flex; gap: 4px; padding: 4px; background: var(--trilho); border-radius: var(--raio); }
+  .modos button { display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; border-radius: 5px; padding: 4px 12px 4px 8px; min-height: 2rem; font-size: var(--p); font-weight: 600; }
+  .modos button::before { content: ""; width: 1rem; height: 1rem; border: 1.5px solid var(--tinta); border-radius: 3px; background: center / 12px no-repeat; }
+  .modos button[aria-pressed="true"]::before { background-color: var(--tinta); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.5 5 9l4.5-6'/%3E%3C/svg%3E"); }
 
   #palco { grid-column: 1; grid-row: 1; position: relative; min-height: 0; background: linear-gradient(var(--ceu-alto), var(--ceu-baixo) 35%); }
   #palco canvas { display: block; width: 100%; height: 100%; outline: none; }
-
-  .letreiro { position: absolute; left: 1.5rem; top: 1rem; pointer-events: none; max-width: calc(100% - 22rem); }
-  .letreiro h1 { font-family: var(--letreiro); font-weight: 900; font-size: clamp(3.5rem, 10vw, 9rem); line-height: .82; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
-  .letreiro.comparando h1 { font-size: clamp(2.2rem, 5vw, 4.6rem); line-height: .9; }
+  .letreiro { position: absolute; left: 24px; top: 16px; pointer-events: none; max-width: calc(100% - 22rem); }
+  .letreiro h1 { letter-spacing: -.01em; text-wrap: balance; margin-top: 8px; }
   .letreiro h1 .contra { display: block; color: transparent; -webkit-text-stroke: 2px var(--tinta); }
-  .letreiro p { margin: .5rem 0 0; font-size: .95rem; }
+  .letreiro p { margin-top: 8px; }
+  .voltar { pointer-events: auto; display: inline-flex; align-items: center; gap: 4px; min-height: 2.5rem; font-weight: 600; text-decoration: none; }
+  .voltar svg { width: 1rem; height: 1rem; }
+  .rotulo3d { position: absolute; transform: translate(-50%, 0); font-family: var(--letreiro); font-weight: 700; font-size: var(--g); line-height: 1.1; pointer-events: none; white-space: nowrap; }
+  .vistas { position: absolute; right: 16px; top: 16px; }
+  .legenda { position: absolute; right: 16px; top: 64px; font-size: var(--p); text-align: right; }
+  .legenda span { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin-left: 4px; }
 
-  .rotulo3d { position: absolute; transform: translate(-50%, 0); font-family: var(--letreiro); font-weight: 700; font-size: 1.25rem; pointer-events: none; white-space: nowrap; }
+  #semanimacao { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; padding: 8rem 24px 24px; gap: 8px; }
+  #semanimacao[hidden] { display: none; }
+  #semanimacao svg { width: min(15rem, 40vw); margin-bottom: 16px; }
+  body.sem-anim footer, body.sem-anim .modos, body.sem-anim .legenda, body.sem-anim .vistas { display: none; }
 
-  .vistas button, .modos button, .velocidades button, .laco button, .catalogo button {
-    font: 600 .9rem var(--texto); color: var(--tinta); background: transparent;
-    border: 2px solid var(--tinta); border-radius: 999px; padding: .35rem .9rem; cursor: pointer;
-  }
-  button[aria-pressed="true"] { background: var(--tinta); color: var(--fundo); }
-  button:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+  aside { grid-column: 2; grid-row: 1 / span 2; padding: 24px; overflow-y: auto; scrollbar-gutter: stable; background: var(--painel); }
+  aside h2 { margin-top: 32px; }
+  aside h3 { margin-top: 24px; }
+  #ficha > h2 + h3 { margin-top: 0; }
+  #ficha p { margin-top: 8px; }
+  #ficha li { margin-top: 8px; }
+  #ficha details { margin-top: 8px; }
+  #ficha summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .fonte { font-size: var(--p); }
+  aside > .fonte { margin-top: 4px; }
+  #ficha .credito-curto { margin-top: 24px; font-size: var(--p); }
+  .aside-temas { margin-top: 32px; }
 
-  .vistas { position: absolute; right: 1rem; top: 1rem; display: flex; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; }
-  .modos { position: absolute; right: 1rem; bottom: 1rem; display: flex; gap: .35rem; flex-wrap: wrap; justify-content: flex-end; }
-  .legenda { position: absolute; right: 1rem; top: 3.6rem; font-size: .85rem; text-align: right; line-height: 1.6; }
-  .legenda span { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; vertical-align: -1px; margin-left: .35rem; }
+  /* A linha inteira abre o passo */
+  .catalogo li { position: relative; display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 2.5rem; margin: 0 -8px; padding: 4px 8px; border-radius: 5px; }
+  .catalogo .num { font-family: var(--letreiro); font-weight: 700; }
+  .catalogo .nome { border: 0; background: none; padding: 0; text-align: left; line-height: 1.25; }
+  .catalogo .nome::after { content: ""; position: absolute; inset: 0; border-radius: 5px; }
+  .catalogo .nome:focus-visible { outline: 0; }
+  .catalogo .nome:focus-visible::after { outline: 3px solid var(--azul); }
+  .catalogo li.sem { color: color-mix(in srgb, var(--tinta) 74%, var(--painel)); }
+  .catalogo li.atual { background: var(--fundo); font-weight: 600; }
+  .catalogo button.lado { position: relative; z-index: 1; border: 0; background: none; border-radius: 5px; padding: 4px 8px; min-height: 2rem; font-size: var(--p); text-decoration: underline; text-underline-offset: 3px; }
+  .catalogo button.lado[aria-pressed="true"] { background: var(--fundo); font-weight: 600; text-decoration: none; }
+  .catalogo .grupo { display: block; min-height: 0; padding-top: 16px; font-size: var(--p); font-weight: 600; }
 
-  aside { grid-column: 2; grid-row: 1 / span 2; border-left: 2px solid var(--tinta); padding: 1.4rem 1.4rem 2rem; overflow-y: auto; background: var(--painel); }
-  aside h2 { font-family: var(--letreiro); font-weight: 700; font-size: 1.7rem; margin: 1.8rem 0 .4rem; line-height: 1; }
-  aside h2:first-child { margin-top: 0; }
-  aside h3 { font-size: .95rem; margin: 1rem 0 .3rem; }
-  aside p { font-size: .95rem; line-height: 1.55; margin: .5rem 0; }
-  aside a { color: var(--tinta); }
-  .fonte { font-size: .82rem; }
-  .aviso { border: 2px solid var(--vermelho); padding: .7rem .8rem; font-size: .85rem; margin-top: 1.6rem; }
-
-  .catalogo { list-style: none; padding: 0; margin: .4rem 0 0; }
-  .catalogo li { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; align-items: center; gap: .4rem; padding: .3rem 0; border-bottom: 1px solid var(--linha); }
-  .catalogo .num { font-family: var(--letreiro); font-weight: 700; font-size: 1.2rem; }
-  .catalogo .nome { all: unset; cursor: pointer; font-size: .95rem; line-height: 1.25; }
-  .catalogo .nome:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
-  .catalogo li.atual .nome { font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-  .catalogo button.lado { font-size: .75rem; padding: .15rem .55rem; }
-  .temas { display: flex; gap: .35rem; flex-wrap: wrap; margin: 0 0 1.2rem; }
-  .temas button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; font-size: .82rem; padding: .2rem .6rem .2rem .25rem; border: 2px solid var(--tinta); border-radius: 999px; }
-  .temas button[aria-pressed="true"] { background: var(--tinta); color: var(--fundo); }
-  .temas button:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
-  .temas i { width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 1.5px solid var(--tinta); }
-  .catalogo .grupo { display: block; border: 0; font-size: .8rem; padding-top: .8rem; }
-
-  footer { grid-column: 1; grid-row: 2; border-top: 2px solid var(--tinta); padding: .6rem 1.5rem .8rem; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1rem; align-items: center; }
-  #tocar { width: 3rem; height: 3rem; border-radius: 50%; border: 2px solid var(--tinta); background: var(--tinta); color: var(--fundo); font-size: 1.1rem; cursor: pointer; }
+  footer { grid-column: 1; grid-row: 2; padding: 8px 16px 8px 24px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; }
+  #tocar { display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; border-radius: 50%; border: 0; background: var(--tinta); color: var(--fundo); }
+  #tocar svg { width: 1.25rem; height: 1.25rem; }
   .partitura canvas { width: 100%; height: 64px; display: block; cursor: pointer; }
-  .comandos { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
-  .velocidades, .laco { display: flex; gap: .3rem; }
-  .velocidades button, .laco button { padding: .25rem .6rem; font-size: .8rem; }
-  #tempo { font-variant-numeric: tabular-nums; font-size: .85rem; min-width: 4.5rem; text-align: right; }
-
+  .comandos { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
+  #tempo { font-variant-numeric: tabular-nums; font-size: var(--p); min-width: 3.5rem; text-align: right; }
 
   /* ---------- Porta com senha ---------- */
   .porta { display: none; }
   .trancado body > *:not(.porta) { display: none !important; }
-  .trancado .porta { position: fixed; inset: 0; z-index: 100; overflow-y: auto; display: grid; place-content: center; justify-items: start; gap: .9rem; padding: 1.5rem; background: linear-gradient(var(--ceu-alto), var(--ceu-baixo) 55%, var(--chao) 78%); color: var(--tinta); }
-  .porta h1 { font-family: var(--letreiro); font-weight: 900; font-size: clamp(3.4rem, 13vw, 7.5rem); line-height: .85; margin: 0; }
-  .porta p { margin: 0; max-width: 30rem; font-size: 1.05rem; line-height: 1.5; }
-  .porta form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .trancado .porta { position: fixed; inset: 0; z-index: 100; overflow-y: auto; display: grid; place-content: center; justify-items: start; gap: 16px; padding: 24px; background: linear-gradient(var(--ceu-alto), var(--ceu-baixo) 55%, var(--chao) 78%); }
+  .porta h1 { font-size: clamp(3rem, 13vw, 7.5rem); }
+  .porta p { max-width: 30rem; }
+  .porta form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .porta label { width: 100%; font-weight: 600; }
-  .porta input, .porta button { font: 1rem var(--texto); min-height: 2.8rem; border: 2px solid var(--tinta); border-radius: 999px; padding: .4rem 1.1rem; }
-  .porta input { background: var(--fundo); color: var(--tinta); width: 14rem; }
-  .porta button { background: var(--tinta); color: var(--fundo); font-weight: 600; cursor: pointer; }
-  .porta input:focus-visible, .porta button:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
-  #porta-erro { font-weight: 600; min-height: 1.6em; }
+  .porta input, .porta button { min-height: 3rem; border: 1.5px solid var(--tinta); border-radius: var(--raio); padding: 8px 16px; }
+  .porta input { background: var(--fundo); width: 14rem; }
+  .porta button { background: var(--tinta); color: var(--fundo); font-weight: 600; }
+  #porta-erro { font-weight: 600; min-height: 1.5em; }
 
   /* ---------- Visão geral: a grade de passos ---------- */
   .grade { position: fixed; inset: 0; z-index: 30; overflow-y: auto; background: var(--fundo); }
   .grade[hidden] { display: none; }
-  .g-topo { background: linear-gradient(var(--ceu-alto), var(--ceu-baixo)); padding: 1.6rem clamp(1rem, 4vw, 3rem) 1.4rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: end; }
-  .g-topo h1 { font-family: var(--letreiro); font-weight: 900; font-size: clamp(3rem, 9vw, 7.5rem); line-height: .85; margin: 0; }
-  .g-topo p { margin: .6rem 0 0; font-size: 1.02rem; max-width: 46rem; line-height: 1.5; }
-  .g-topo p a { color: inherit; }
-  .g-topo .temas { margin: 0; justify-content: flex-end; }
-  .creditos { background: var(--tinta); color: var(--fundo); padding: 1.4rem clamp(1rem, 4vw, 3rem) 1.6rem; }
-  .creditos h2 { font-family: var(--letreiro); font-weight: 900; font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 0 0 .6rem; line-height: 1; }
-  .creditos .destaque { font-size: 1.08rem; line-height: 1.5; max-width: 60rem; margin: 0 0 1rem; }
-  .creditos ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .9rem 1.6rem; list-style: none; padding: 0; margin: 0; }
-  .creditos li { font-size: .92rem; line-height: 1.5; border-top: 2px solid var(--painel); padding-top: .5rem; }
-  .creditos li b { display: block; font-size: 1rem; }
-  .creditos a { color: inherit; }
-  .creditos h3 { font-family: var(--letreiro); font-weight: 700; font-size: 1.5rem; line-height: 1.1; margin: 0 0 .35rem; }
-  .creditos .sobre { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1.4rem 2rem; margin: 1.4rem 0 2rem; }
-  .creditos .sobre p { margin: 0; font-size: .98rem; line-height: 1.55; }
-  .filtros { position: sticky; top: 0; z-index: 2; background: var(--fundo); border-bottom: 2px solid var(--tinta); padding: .7rem clamp(1rem, 4vw, 3rem); display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
-  .filtros button { font: 600 .85rem var(--texto); color: var(--tinta); background: transparent; border: 2px solid var(--tinta); border-radius: 999px; padding: .35rem .8rem; cursor: pointer; min-height: 2.5rem; }
-  .filtros input { font: 1rem var(--texto); color: var(--tinta); background: transparent; border: 2px solid var(--tinta); border-radius: 999px; padding: .4rem .9rem; min-height: 2.5rem; margin-left: auto; width: min(16rem, 100%); }
-  .filtros input:focus-visible, .filtros button:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
-  #contagem { font-size: .85rem; width: 100%; }
-  .g-corpo { padding: .4rem clamp(1rem, 4vw, 3rem) 2rem; }
-  .g-grupo h2 { font-family: var(--letreiro); font-weight: 700; font-size: 1.9rem; margin: 1.6rem 0 .1rem; line-height: 1; }
-  .g-grupo > p { margin: 0 0 .8rem; font-size: .92rem; max-width: 50rem; }
-  .ladrilhos { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.4rem, 1fr)); gap: .5rem; }
-  .ladrilho { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: .2rem; aspect-ratio: 1 / 1.08; padding: .45rem .4rem .5rem; border: 2px solid var(--linha); border-radius: 6px; background: color-mix(in srgb, var(--painel) 22%, var(--fundo)); color: var(--tinta); text-decoration: none; }
-  .ladrilho:hover { border-color: var(--tinta); }
-  .ladrilho:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
-  .ladrilho.anima { background: var(--painel); border-color: var(--tinta); }
-  .ladrilho .n { position: absolute; left: .45rem; top: .3rem; font-family: var(--letreiro); font-weight: 700; font-size: 1.15rem; line-height: 1; }
-  .ladrilho .sinais { position: absolute; right: .35rem; top: .35rem; display: flex; gap: 2px; color: var(--vermelho); }
-  .ladrilho svg.ic { width: 52%; flex: 1 1 auto; min-height: 0; margin-top: 1.1rem; }
-  .ladrilho .t { font-size: .8rem; line-height: 1.15; font-weight: 600; overflow-wrap: anywhere; }
-  .ladrilho .play { width: .7rem; height: .7rem; margin-left: .3rem; vertical-align: .05em; color: var(--vermelho); }
-  .ladrilho .duv { color: var(--vermelho); }
-  .g-legenda { padding: 0 clamp(1rem, 4vw, 3rem) 2.4rem; font-size: .88rem; max-width: 62rem; line-height: 1.55; }
-  .voltar { font: 600 .9rem var(--texto); color: var(--fundo) !important; background: var(--tinta) !important; border: 2px solid var(--tinta); border-radius: 999px; padding: .35rem .9rem; cursor: pointer; text-decoration: none; }
-  #semanimacao { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; padding: 8rem 1.5rem 2rem; gap: .6rem; }
-  #semanimacao[hidden] { display: none; }
-  #semanimacao svg { width: min(15rem, 40vw); color: var(--tinta); }
-  #semanimacao p { margin: 0; max-width: 28rem; line-height: 1.5; }
-  #semanimacao .selo { font-weight: 600; border: 2px dashed var(--tinta); border-radius: 999px; padding: .3rem 1rem; }
-  body.sem-anim footer > * { visibility: hidden; }
-  body.sem-anim .modos, body.sem-anim .legenda, body.sem-anim .vistas button[data-vista] { display: none; }
-  .fontes-passo { list-style: none; padding: 0; margin: .4rem 0; }
-  .fontes-passo li { font-size: .92rem; line-height: 1.5; padding: .35rem 0; border-bottom: 1px solid var(--linha); }
-  .credito-curto { border: 2px solid var(--tinta); padding: .7rem .8rem; font-size: .85rem; margin-top: 1.6rem; line-height: 1.5; }
-  .marca-danca { display: inline-block; white-space: nowrap; font-size: .72rem; font-weight: 600; background: var(--tinta); color: var(--fundo); border-radius: 999px; padding: .02rem .4rem; margin-left: .3rem; vertical-align: .1em; }
-  @media (max-width: 700px) { .filtros { position: static; } .ladrilhos { grid-template-columns: repeat(auto-fill, minmax(6.1rem, 1fr)); gap: .35rem; } .ladrilho .t { font-size: .72rem; } .g-topo { grid-template-columns: 1fr; } .g-topo .temas { justify-content: flex-start; } .filtros input { margin-left: 0; width: 100%; } }
-  @media (prefers-reduced-motion: no-preference) { .ladrilho { transition: border-color .15s; } }
+  .g-topo { background: linear-gradient(var(--ceu-alto), var(--ceu-baixo)); padding: 24px var(--margem); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: end; }
+  .g-topo h1 { font-size: clamp(3rem, 9vw, 7.5rem); }
+  .g-topo p { margin-top: 12px; max-width: 44rem; }
+  .filtros { position: sticky; top: 0; z-index: 2; background: var(--fundo); border-bottom: 1px solid var(--linha); padding: 12px var(--margem); display: flex; gap: 8px 16px; flex-wrap: wrap; align-items: center; }
+  .filtros input { margin-left: auto; width: 16rem; min-height: 2.5rem; padding: 4px 12px; border: 1.5px solid var(--tinta); border-radius: var(--raio); background: transparent; }
+  .filtros input::placeholder { color: color-mix(in srgb, var(--tinta) 72%, var(--fundo)); opacity: 1; }
+  #contagem { font-size: var(--p); width: 100%; }
+  .g-corpo { padding: 0 var(--margem) 32px; }
+  .g-grupo h2 { margin-top: 32px; }
+  .g-grupo > p { margin-top: 4px; }
+  .ladrilhos { margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); grid-auto-rows: 1fr; gap: 8px; }
+  .ladrilho { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; min-height: 8.5rem; padding: 8px; border-radius: var(--raio); background: color-mix(in srgb, var(--painel) 24%, var(--fundo)); text-decoration: none; }
+  .ladrilho.anima { background: var(--painel); }
+  .ladrilho .n { position: absolute; left: 8px; top: 8px; font-family: var(--letreiro); font-weight: 700; line-height: 1; }
+  .ladrilho .sinais { position: absolute; right: 8px; top: 8px; display: flex; gap: 4px; }
+  .ladrilho svg.ic { width: 3.5rem; height: 3.5rem; margin: auto; margin-top: 20px; flex: none; }
+  .ladrilho .t { display: grid; place-content: center; min-height: 2.5em; font-size: var(--p); line-height: 1.25; font-weight: 600; overflow-wrap: anywhere; }
+  .g-legenda { padding: 0 var(--margem) 32px; font-size: var(--p); }
+  .g-legenda h2 { margin-bottom: 8px; }
+  .g-legenda li { max-width: 44rem; margin-top: 4px; }
 
+  .creditos { background: var(--tinta); color: var(--fundo); padding: 32px var(--margem); scroll-margin-top: 92px; }
+  .creditos .destaque { max-width: 44rem; margin-top: 8px; }
+  .creditos .sobre, .creditos ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 24px 32px; margin-top: 24px; }
+  .creditos .fontes-tit { margin-top: 32px; font: 700 var(--g)/1.1 var(--letreiro); }
+  .creditos li b { display: block; font-weight: 600; }
+
+  @media (hover: hover) {
+    .seg button:hover, .modos button:hover { background: var(--suave); }
+    .seg button[aria-pressed="true"]:hover { background: var(--fundo); }
+    .catalogo li:not(.grupo):not(.atual):hover { background: var(--suave); }
+    .ladrilho:hover { background: color-mix(in srgb, var(--painel) 82%, var(--tinta)); }
+    .ladrilho:not(.anima):hover { background: color-mix(in srgb, var(--painel) 55%, var(--fundo)); }
+    .voltar:hover { text-decoration: underline; }
+  }
+  @media (max-width: 1250px) and (min-width: 901px) { footer { grid-template-columns: auto minmax(0, 1fr); } .comandos { grid-column: 1 / -1; } }
+  @media (max-width: 700px) {
+    .g-topo { grid-template-columns: 1fr; }
+    .filtros { position: static; }
+    .filtros .seg { flex-wrap: wrap; }
+    .filtros input { margin-left: 0; width: 100%; }
+    .ladrilhos { grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); }
+  }
   @media (max-width: 900px) {
-    body { grid-template-columns: 1fr; grid-template-rows: 70vh auto auto; height: auto; overflow: auto; }
-    aside { grid-column: 1; grid-row: 3; border-left: 0; border-top: 2px solid var(--tinta); }
-    footer { grid-row: 2; grid-template-columns: auto 1fr; }
-    .comandos { grid-column: 1 / -1; justify-content: flex-start; }
+    body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 70vh auto auto; height: auto; overflow: auto; }
+    aside { grid-column: 1; grid-row: 3; padding: 24px 16px; }
+    footer { padding: 8px 16px; grid-row: 2; grid-template-columns: auto minmax(0, 1fr); }
+    .comandos { grid-column: 1 / -1; justify-content: space-between; }
     .legenda { display: none; }
-    .letreiro { max-width: 100%; }
-    .vistas { top: auto; bottom: 3.3rem; left: .6rem; right: .6rem; }
-    .modos { left: .6rem; right: .6rem; bottom: .6rem; flex-wrap: nowrap; }
-    .vistas button, .modos button, .voltar { font-size: .78rem; padding: .3rem .6rem; min-height: 2.25rem; }
+    .letreiro { left: 16px; top: 8px; max-width: calc(100% - 32px); }
+    .vistas { top: auto; bottom: 64px; left: 16px; }
+    .modos { left: 16px; bottom: 16px; justify-content: space-between; }
+    .vistas button { flex: 1 1 auto; }
+    .modos button, .comandos .seg button { padding: 4px 8px; }
+    .modos { gap: 0; }
+    .modos button { gap: 4px; padding: 4px; }
+    #tempo { min-width: 0; }
+    .comandos { gap: 4px; }
+    .creditos { scroll-margin-top: 0; }
   }
 </style>
 <script src="assets/manequim.js"></script>
@@ -218,33 +238,45 @@
   <header class="g-topo">
     <div>
       <h1>Passos do frevo</h1>
-      <p id="g-resumo">Os passos de frevo do Recife reunidos de três fontes, cada um com um ícone tirado do nome. Os que já têm animação abrem com um boneco 3D dançando; os outros abrem a ficha, com as fontes e o vídeo de referência. <a href="#creditos">Sobre este catálogo</a></p>
+      <p id="g-resumo">Os passos de frevo do Recife, reunidos de três fontes. Os que já têm animação abrem com um boneco 3D dançando; os outros abrem a ficha. <a href="#creditos">Sobre este catálogo</a></p>
     </div>
-    <div class="temas" role="group" aria-label="Cor da página">
+    <div class="temas seg" role="group" aria-label="Cor da página">
       <button data-tema="meio-dia"><i style="background:linear-gradient(#3FB8E0 50%,#F4CF4E 50%)"></i>Meio-dia</button>
       <button data-tema="fim-de-tarde"><i style="background:linear-gradient(#F59A86 50%,#EFA3B5 50%)"></i>Fim de tarde</button>
       <button data-tema="manha"><i style="background:linear-gradient(#8FD3F2 50%,#E7EEEC 50%)"></i>Manhã</button>
     </div>
   </header>
-  <div class="filtros" role="group" aria-label="Filtrar os passos">
+  <div class="filtros">
+    <div class="seg" role="group" aria-label="Filtrar os passos">
     <button data-filtro="todos" aria-pressed="true">Todos</button>
     <button data-filtro="anima" aria-pressed="false">Com animação</button>
     <button data-filtro="fo" aria-pressed="false">Frevo Online</button>
     <button data-filtro="mnp" aria-pressed="false">Método Nascimento do Passo</button>
     <button data-filtro="lex" aria-pressed="false">Léxico da tese</button>
     <button data-filtro="manejo" aria-pressed="false">Manejos de sombrinha</button>
+    </div>
     <input id="busca" type="search" placeholder="Procurar passo" aria-label="Procurar passo pelo nome">
     <span id="contagem" aria-live="polite"></span>
   </div>
   <div class="g-corpo" id="grupos"></div>
-  <p class="g-legenda">Como ler os números: sem letra, o número do passo na série Frevo Online; <b>M</b>, o número entre os 40 passos do Método Nascimento do Passo; <b>L</b>, o verbete no léxico da tese de Rocha de Oliveira; <b>S</b>, o manejo de sombrinha no mesmo léxico. Um passo que aparece em mais de uma fonte entra uma vez só, com o número da primeira; a ficha mostra todos. O triângulo ao lado do número marca os passos que já têm animação. Os sinais vermelhos no canto marcam variações do mesmo passo (passando, de lado, de frente, dupla, em cima, embaixo). O asterisco marca nomes lidos de uma digitalização da tese, com grafia a confirmar. Os ícones partem do nome do passo, não do movimento.</p>
+  <section class="g-legenda">
+    <h2>Como ler a grade</h2>
+    <ul>
+      <li>Fundo mais forte: o passo já tem animação.</li>
+      <li>Número sem letra: a posição na série Frevo Online. <b>M</b>, entre os 40 passos do Método Nascimento do Passo. <b>L</b>, no léxico da tese de Rocha de Oliveira. <b>S</b>, manejo de sombrinha no mesmo léxico.</li>
+      <li>Um passo que aparece em mais de uma fonte entra uma vez só, com o número da primeira. A ficha mostra todos.</li>
+      <li>Sinal no canto: variação do mesmo passo (passando, de lado, de frente, dupla, em cima, embaixo).</li>
+      <li>Asterisco: nome lido de uma digitalização da tese, com grafia a confirmar.</li>
+      <li>Os ícones partem do nome do passo, não do movimento.</li>
+    </ul>
+  </section>
   <section class="creditos" id="creditos" aria-labelledby="t-creditos">
     <h2 id="t-creditos">Sobre este catálogo</h2>
     <p class="destaque">Este é um trabalho experimental de visualização de informação, desenvolvido por Filipe Calegario com agentes de inteligência artificial, para reunir informações sobre os passos do frevo e mostrá-las de um jeito fácil de compreender. Nasceu da paixão pelo frevo e da proximidade do Carnaval.</p>
     <div class="sobre">
       <div><h3>O que é o frevo</h3><p>Música e dança que nasceram nas ruas do Recife no fim do século XIX, com as bandas militares e os capoeiras que iam à frente delas. A dança se chama passo, e quem dança é passista. O frevo é Patrimônio Cultural do Brasil desde 2007 e, desde 2012, está na lista da UNESCO de patrimônio imaterial da humanidade.</p></div>
       <div><h3>Como foi feito</h3><p>As listas de passos de três fontes foram reunidas numa só, e cada nome ganhou um ícone. Nos passos animados, um programa de visão computacional acompanha o corpo do passista no vídeo, quadro a quadro, e o boneco repete o movimento. Agentes de inteligência artificial ajudaram na pesquisa, no código e nos desenhos.</p></div>
-      <div><h3>O que vem depois</h3><p>Por enquanto, <span id="n-anim">46</span> passos dançam em 3D: os que têm um triângulo vermelho na grade. A ideia é animar outros aos poucos. Enquanto isso, a ficha de cada passo da série Frevo Online leva ao vídeo dele.</p></div>
+      <div><h3>O que vem depois</h3><p>Por enquanto, <span id="n-anim">46</span> passos dançam em 3D: os de fundo mais forte na grade. A ideia é animar outros aos poucos. Enquanto isso, a ficha de cada passo da série Frevo Online leva ao vídeo dele.</p></div>
       <div><h3>Onde aprender a dançar</h3><p>Em casa, com os vídeos do <a href="https://www.youtube.com/channel/UC0D5khEg76vvEaVGpmFKbwQ" target="_blank" rel="noopener">Frevo Online</a>. No Recife, na <a href="https://escoladefrevo.recife.pe.gov.br/" target="_blank" rel="noopener">Escola Municipal de Frevo</a>, nas oficinas do <a href="https://pacodofrevo.org.br/" target="_blank" rel="noopener">Paço do Frevo</a> e nas aulas abertas dos <a href="https://www.instagram.com/guerreirosdopasso/" target="_blank" rel="noopener">Guerreiros do Passo</a>. Confira dias e horários com cada um.</p></div>
     </div>
     <h3 class="fontes-tit">De onde vêm os passos</h3>
@@ -261,6 +293,7 @@
 
 <main id="palco" aria-label="Boneco dançando o passo; arraste para girar a câmera">
   <div class="letreiro" id="letreiro">
+    <a class="voltar" href="#catalogo"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Todos os passos</a>
     <h1 id="nome">Tesoura</h1>
     <p id="subtitulo"></p>
   </div>
@@ -269,8 +302,7 @@
     lado esquerdo do passista <span style="background: var(--azul)"></span>
   </div>
   <div id="semanimacao" hidden></div>
-  <div class="vistas" role="group" aria-label="Câmera">
-    <a class="voltar" href="#catalogo">Todos os passos</a>
+  <div class="vistas seg" role="group" aria-label="Câmera">
     <button data-vista="frente" aria-pressed="false">Frente</button>
     <button data-vista="tres" aria-pressed="true">Três quartos</button>
     <button data-vista="lado" aria-pressed="false">Lado</button>
@@ -285,16 +317,16 @@
 </main>
 
 <footer>
-  <button id="tocar" aria-label="Pausar">❚❚</button>
+  <button id="tocar" aria-label="Pausar"></button>
   <div class="partitura">
     <canvas id="partitura" aria-label="Pés no chão ao longo do tempo; clique para ir a um momento"></canvas>
   </div>
   <div class="comandos">
-    <div class="laco" role="group" aria-label="O que repetir">
+    <div class="laco seg" role="group" aria-label="O que repetir">
       <button data-laco="ciclo" aria-pressed="true">Um ciclo</button>
       <button data-laco="trecho" aria-pressed="false">Trecho inteiro</button>
     </div>
-    <div class="velocidades" role="group" aria-label="Velocidade">
+    <div class="velocidades seg" role="group" aria-label="Velocidade">
       <button data-vel="0.25" aria-pressed="false">¼×</button>
       <button data-vel="0.5" aria-pressed="false">½×</button>
       <button data-vel="1" aria-pressed="true">1×</button>
@@ -304,15 +336,17 @@
 </footer>
 
 <aside>
-  <div class="temas" role="group" aria-label="Cor da página">
+  <div id="ficha" aria-live="polite"></div>
+  <h2>Catálogo</h2>
+  <p class="fonte">Os nomes mais claros ainda não têm animação.</p>
+  <ul class="catalogo" id="catalogo"></ul>
+  <div class="aside-temas">
+  <div class="temas seg" role="group" aria-label="Cor da página">
     <button data-tema="meio-dia"><i style="background:linear-gradient(#3FB8E0 50%,#F4CF4E 50%)"></i>Meio-dia</button>
     <button data-tema="fim-de-tarde"><i style="background:linear-gradient(#F59A86 50%,#EFA3B5 50%)"></i>Fim de tarde</button>
     <button data-tema="manha"><i style="background:linear-gradient(#8FD3F2 50%,#E7EEEC 50%)"></i>Manhã</button>
   </div>
-  <div id="ficha" aria-live="polite"></div>
-  <h2>Catálogo</h2>
-  <p class="fonte">Toque no nome para ver o passo. Nos que têm animação, “Lado a lado” põe um segundo boneco à direita, cada um repetindo o seu ciclo.</p>
-  <ul class="catalogo" id="catalogo"></ul>
+  </div>
 </aside>
 
 <script type="module">
@@ -1135,8 +1169,8 @@ function aplicar() {
     document.title = `${f.nome}: passos de frevo em 3D`;
   }
   ajustarLetreiro();
-  rotulo1.textContent = comparar ? f.nome : "";
-  rotulo2.textContent = comparar ? FICHAS[comparar].nome : "";
+  rotulo1.textContent = comparar ? f.numero : "";
+  rotulo2.textContent = comparar ? FICHAS[comparar].numero : "";
   montarCatalogo();
   montarFicha();
   const ativa = document.querySelector(".vistas button[aria-pressed='true']");
@@ -1162,7 +1196,7 @@ function montarCatalogo() {
       const bNome = document.createElement("button");
       bNome.className = "nome";
       bNome.textContent = p.nome;
-      if (p.animacao) { const m = document.createElement("span"); m.className = "marca-danca"; m.textContent = "dança"; bNome.append(" ", m); }
+      if (!p.animacao) { const m = document.createElement("span"); m.className = "so-leitor"; m.textContent = ", sem animação"; bNome.append(m); }
       bNome.addEventListener("click", () => { location.hash = "passo-" + p.id; });
       li.append(num, bNome);
       if (p.animacao && POR_ID[atual]?.animacao && p.id !== atual) {
@@ -1196,7 +1230,7 @@ function fontesDoPasso(p) {
   return `<ul class="fontes-passo">${itens.map((t) => `<li>${t}</li>`).join("")}</ul>${p.duvida ? `<p class="fonte">Nome lido de uma digitalização da tese; a grafia pode não ser exata.</p>` : ""}`;
 }
 
-const CREDITO_CURTO = `<p class="credito-curto">Trabalho experimental de visualização de informação, de Filipe Calegario, a partir da série Frevo Online de Júnior Viégas, do Método Nascimento do Passo e da tese de Maria Goretti Rocha de Oliveira (2003). <a href="#creditos">Saiba mais sobre o catálogo</a>.</p><p class="aviso">O movimento do boneco foi estimado por computador a partir do vídeo de Júnior Viégas, com uma câmera só, e pode ter erros, sobretudo na profundidade e nos giros. A referência é sempre o vídeo.</p>`;
+const CREDITO_CURTO = `<p class="credito-curto">Trabalho experimental de visualização de informação, de Filipe Calegario, a partir da série Frevo Online de Júnior Viégas, do Método Nascimento do Passo e da tese de Maria Goretti Rocha de Oliveira (2003). <a href="#creditos">Saiba mais sobre o catálogo</a>.</p>`;
 
 function montarFicha() {
   const p = POR_ID[atual];
@@ -1204,15 +1238,16 @@ function montarFicha() {
   const d = window.PASSOS[slug];
   const t0 = Math.floor(d.fonte.inicio_s + d.ciclo.inicio / d.fps);
   document.getElementById("ficha").innerHTML = `
-    <h2>${f.nome}</h2>
+    <h2 class="so-leitor">${f.nome}</h2>
     ${f.como ? `<h3>Como é</h3><p>${f.como}</p>` : ""}
     <h3>História</h3>
     ${f.historia.map((t) => `<p>${t}</p>`).join("")}
-    <p class="fonte">Fontes: ${f.fontes}</p>
-    <h3>Nas fontes</h3>
+    <h3>Fontes</h3>
     ${fontesDoPasso(p)}
-    <h3>De onde vem o movimento</h3>
-    <p>Pose estimada por computador (MediaPipe), quadro a quadro, no vídeo de Júnior Viégas, e aplicada ao boneco. O ciclo é o trecho do vídeo que mais se repete, emendado para não pular. A sombrinha foi localizada pela cor. Erros de profundidade aparecem sobretudo nos giros.</p>
+    <p class="fonte">Textos desta ficha: ${f.fontes}</p>
+    <h3>Movimento</h3>
+    <p>Estimado por computador a partir do vídeo de Júnior Viégas, com uma câmera só. Pode ter erros, sobretudo na profundidade e nos giros. A referência é sempre o vídeo.</p>
+    <details><summary>Como foi feito</summary><p>A pose foi estimada quadro a quadro com o MediaPipe e aplicada ao boneco. O ciclo é o trecho do vídeo que mais se repete, emendado para não pular. A sombrinha foi localizada pela cor.</p></details>
     <p><a href="https://www.youtube.com/watch?v=${f.video}&t=${t0}s" target="_blank" rel="noopener">Ver o vídeo, no ponto do ciclo</a></p>
     ${CREDITO_CURTO}
   `;
@@ -1222,14 +1257,14 @@ function montarFicha() {
 function mostrarSemAnimacao(p) {
   const el = document.getElementById("semanimacao");
   el.hidden = false;
-  el.innerHTML = `${iconeSVG(p)}<p class="selo">Animação em construção</p><p>Este passo ainda não foi animado.${p.video ? ` O vídeo de referência está na série Frevo Online.` : ""}</p>`;
+  el.innerHTML = `${iconeSVG(p)}<p>Este passo ainda não foi animado.</p>${p.video ? `<p><a href="https://www.youtube.com/watch?v=${p.video}" target="_blank" rel="noopener">Ver o vídeo no YouTube</a></p>` : ""}`;
   document.getElementById("nome").textContent = p.nome;
   document.getElementById("letreiro").classList.remove("comparando");
   document.getElementById("subtitulo").textContent = descricaoCurta(p);
   ajustarLetreiro();
   rotulo1.textContent = rotulo2.textContent = "";
   document.title = `${p.nome}: passos de frevo`;
-  document.getElementById("ficha").innerHTML = `<h2>${p.nome}</h2><h3>Nas fontes</h3>${fontesDoPasso(p)}${CREDITO_CURTO}`;
+  document.getElementById("ficha").innerHTML = `<h2 class="so-leitor">${p.nome}</h2><h3>Fontes</h3>${fontesDoPasso(p)}${CREDITO_CURTO}`;
   montarCatalogo();
 }
 
@@ -1245,10 +1280,10 @@ function descricaoCurta(p) {
 const CATALOGO = window.CATALOGO;
 const POR_ID = Object.fromEntries(CATALOGO.map((p) => [p.id, p]));
 const GRUPOS = [
-  { chave: "fo", titulo: "Série Frevo Online", texto: "Os passos numerados por Júnior Viégas, cada um com um vídeo de um minuto. A série repete o número 6." },
-  { chave: "mnp", titulo: "Só no Método Nascimento do Passo", texto: "Passos básicos do método de Nascimento do Passo que não estão na série Frevo Online." },
-  { chave: "lex", titulo: "Só no léxico da tese", texto: "Verbetes do léxico de Rocha de Oliveira (2003) que não estão nas duas listas acima, inclusive modalidades." },
-  { chave: "manejo", titulo: "Manejos de sombrinha", texto: "Técnicas de sombrinha de Ângelo Madureira, registradas no mesmo léxico." },
+  { chave: "fo", titulo: "Série Frevo Online", texto: "Numerados por Júnior Viégas, cada um com um vídeo de um minuto. A série repete o número 6." },
+  { chave: "mnp", titulo: "Só no Método Nascimento do Passo", texto: "" },
+  { chave: "lex", titulo: "Só no léxico da tese", texto: "De Maria Goretti Rocha de Oliveira (2003). Inclui modalidades." },
+  { chave: "manejo", titulo: "Manejos de sombrinha", texto: "De Ângelo Madureira, registrados no mesmo léxico." },
 ];
 function grupoDe(p) { const f = p.fontes; return f.fo ? "fo" : f.mnp ? "mnp" : f.manejo ? "manejo" : "lex"; }
 function rotuloNumero(p) { const f = p.fontes; return f.fo ? f.fo : f.mnp ? `M${f.mnp}` : f.manejo ? `S${f.manejo}` : `L${f.lex}`; }
@@ -1270,10 +1305,10 @@ function montarGrade() {
     const itens = CATALOGO.filter((p) => grupoDe(p) === g.chave && passa(p));
     n += itens.length;
     if (!itens.length) return "";
-    return `<section class="g-grupo"><h2>${g.titulo}</h2><p>${g.texto}</p><div class="ladrilhos">${itens.map((p) => `
+    return `<section class="g-grupo"><h2>${g.titulo}</h2>${g.texto ? `<p>${g.texto}</p>` : ""}<div class="ladrilhos">${itens.map((p) => `
       <a class="ladrilho${p.animacao ? " anima" : ""}" href="#passo-${p.id}" aria-label="${p.nome}${p.animacao ? ", com animação" : ""}">
-        <span class="n">${rotuloNumero(p)}${p.animacao ? '<svg class="play" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1 L9 5 L2 9 Z" fill="currentColor"/></svg>' : ""}</span><span class="sinais">${sinaisSVG(p)}</span>
-        ${iconeSVG(p, "ic")}<span class="t">${p.nome}${p.duvida ? '<span class="duv">*</span>' : ""}</span>
+        <span class="n">${rotuloNumero(p)}</span><span class="sinais">${sinaisSVG(p)}</span>
+        ${iconeSVG(p, "ic")}<span class="t">${p.nome}${p.duvida ? "*" : ""}</span>
       </a>`).join("")}</div></section>`;
   }).join("") || `<p>Nenhum passo com esse nome. Tente parte do nome, sem acento.</p>`;
   const anim = CATALOGO.filter((p) => p.animacao).length;
@@ -1344,7 +1379,7 @@ function desenharPartitura() {
   const bonecos = comparar ? [principal, segundo] : [principal];
   const larg = w - X0 - 4;
   const faixa = h / bonecos.length;
-  pctx.font = "11px Literata, Georgia, serif";
+  pctx.font = "13px Literata, Georgia, serif";
   bonecos.forEach((b, j) => {
     const n = b.contatos.length;
     const y0 = j * faixa;
@@ -1406,7 +1441,7 @@ document.querySelectorAll(".laco button").forEach((b) => b.addEventListener("cli
 }));
 const botaoTocar = document.getElementById("tocar");
 function atualizarBotao() {
-  botaoTocar.textContent = tocando ? "❚❚" : "▶";
+  botaoTocar.innerHTML = `<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="${tocando ? "M5 3h3.5v14H5zM11.5 3H15v14h-3.5z" : "M6 3v14l11-7z"}"/></svg>`;
   botaoTocar.setAttribute("aria-label", tocando ? "Pausar" : "Tocar");
 }
 botaoTocar.addEventListener("click", () => { tocando = !tocando; atualizarBotao(); });
@@ -1431,7 +1466,7 @@ function ajustarLetreiro() {
   const comparando = document.getElementById("letreiro").classList.contains("comparando");
   // Com os botões de vista em cima, o título vai só até onde eles começam.
   const b = document.querySelector(".vistas").getBoundingClientRect();
-  const livre = b.top - r.top < 100 ? b.left - r.left - 40 : r.width - 48;
+  const livre = b.width && b.top - r.top < 100 ? b.left - r.left - 40 : r.width - 48;
   const maxL = estreito ? r.width - 48 : Math.min(r.width * 0.5, livre);
   const maxA = r.height * (comparando ? 0.17 : 0.24);
   let tam = Math.min(comparando ? 74 : 144, r.width * (comparando ? 0.05 : 0.1));
