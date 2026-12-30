@@ -85,7 +85,8 @@
   .legenda { position: absolute; right: 16px; top: 64px; font-size: var(--p); text-align: right; }
   .legenda span { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin-left: 4px; }
 
-  #semanimacao { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; padding: 8rem 24px 24px; gap: 8px; }
+  #semanimacao { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; padding: 8rem 24px 24px; gap: 8px; pointer-events: none; /* cobre o palco todo: deixa o clique chegar ao "Todos os passos" */ }
+  #semanimacao a { pointer-events: auto; }
   #semanimacao[hidden] { display: none; }
   #semanimacao svg { width: min(15rem, 40vw); margin-bottom: 16px; }
   body.sem-anim footer, body.sem-anim .modos, body.sem-anim .legenda, body.sem-anim .vistas { display: none; }
