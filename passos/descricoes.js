@@ -1,7 +1,7 @@
 // Descrições dos passos que ainda não têm animação.
 // como: um parágrafo por item. fontes: de onde saiu o texto.
 // falta: true quando nenhuma fonte consultada descreve o movimento; aí o texto diz só o que se sabe.
-// demo (nos passos com vídeo): segundo em que começa a explicação de Júnior Viégas.
+// demo (nos passos com vídeo): segundo em que começa a explicação de Júnior Viégas; fim: onde ela acaba (sem fim, 53).
 (() => {
   const VIDEO = "explicação e demonstração no vídeo de Júnior Viégas";
   const T = (p) => `Rocha de Oliveira, <i>Frevo: a Classical Brazilian Dance</i> (2003), ${p}`;
@@ -62,7 +62,7 @@
       "No salto, as pernas trocam de lugar, e a sombrinha passa por baixo da perna que está no ar, de uma mão para a outra. Ele cai agachado do outro lado, e o salto seguinte repete o caminho no sentido contrário.",
       "Júnior Viégas ensina um salto de cada vez, depois dois, e só então emenda."],
       fontes: VIDEO + "." },
-    "corrupio": { demo: 20, como: [
+    "corrupio": { demo: 20, fim: 49, como: [
       "Começa em baixo, com uma perna de base e a outra dobrada, o joelho perto do chão. Os dois braços apontam para o lado da perna de base, e é deles que vem o embalo do giro.",
       "O passista sobe girando, com os braços no alto, dá a volta e troca a perna de base no caminho. Desce agachado do outro lado, já com os braços apontando para o lado contrário, pronto para girar de novo.",
       "Júnior Viégas mostra primeiro a troca de base sem pressa e depois o giro inteiro, desce, gira e desce. O catálogo da Escola Municipal de Frevo põe o corrupio entre os saltos."],

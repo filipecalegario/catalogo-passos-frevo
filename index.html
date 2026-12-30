@@ -94,6 +94,16 @@
   #semanimacao svg { width: min(15rem, 40vw); margin-bottom: 16px; }
   body.sem-anim footer, body.sem-anim .modos, body.sem-anim .legenda, body.sem-anim .vistas { display: none; }
 
+  /* Vídeo de Júnior Viégas ao lado do boneco */
+  .janela-video { grid-column: 1; grid-row: 1; z-index: 5; justify-self: end; align-self: center; margin-right: 16px; width: min(24rem, 40%); min-width: 20rem; overflow: hidden; border-radius: var(--raio); background: var(--fundo); }
+  .janela-video[hidden] { display: none; }
+  .janela-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: var(--tinta); }
+  .jv-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 4px 12px; font-size: var(--p); }
+  .jv-topo b { font-weight: 600; }
+  .jv-topo a { margin-left: 8px; }
+  .jv-topo button { display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border: 0; border-radius: 5px; background: transparent; }
+  .jv-topo svg { width: 1rem; height: 1rem; }
+
   aside { grid-column: 2; grid-row: 1 / span 2; padding: 24px; overflow-y: auto; scrollbar-gutter: stable; background: var(--painel); }
   aside h2 { margin-top: 32px; }
   aside h3 { margin-top: 24px; }
@@ -178,6 +188,7 @@
     .ladrilho:hover { background: color-mix(in srgb, var(--painel) 82%, var(--tinta)); }
     .ladrilho:not(.anima):hover { background: color-mix(in srgb, var(--painel) 55%, var(--fundo)); }
     .voltar:hover { text-decoration: underline; }
+    .jv-topo button:hover { background: var(--suave); }
   }
   @media (max-width: 1250px) and (min-width: 901px) { footer { grid-template-columns: auto minmax(0, 1fr); } .comandos { grid-column: 1 / -1; } }
   @media (max-width: 700px) {
@@ -194,6 +205,13 @@
     body.sem-anim { grid-template-rows: 24rem auto auto; }
     #semanimacao { padding: 10rem 16px 16px; gap: 0; }
     #semanimacao svg { width: 7.5rem; margin-bottom: 8px; }
+    /* O vídeo entra acima do palco, e o boneco fica logo embaixo */
+    body.com-video { grid-template-rows: auto 70vh auto auto; }
+    body.com-video.sem-anim { grid-template-rows: auto 24rem auto auto; }
+    body.com-video #palco { grid-row: 2; }
+    body.com-video footer { grid-row: 3; }
+    body.com-video aside { grid-row: 4; }
+    .janela-video { width: 100%; margin: 0; border-radius: 0; }
     footer { padding: 8px 16px; grid-row: 2; grid-template-columns: auto minmax(0, 1fr); }
     .comandos { grid-column: 1 / -1; justify-content: space-between; }
     .legenda { display: none; }
@@ -326,6 +344,14 @@
     <button data-modo="pegadas" aria-pressed="true">Pegadas</button>
   </div>
 </main>
+
+<section class="janela-video" id="janela-video" aria-label="Vídeo de Júnior Viégas" hidden>
+  <div class="jv-topo">
+    <span><b>Júnior Viégas</b><a id="jv-youtube" target="_blank" rel="noopener">Abrir no YouTube</a></span>
+    <button id="jv-fechar" aria-label="Fechar o vídeo"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg></button>
+  </div>
+  <div id="jv-quadro"></div>
+</section>
 
 <footer>
   <button id="tocar" aria-label="Pausar"></button>
@@ -1389,14 +1415,19 @@ function montarCatalogo() {
   }
 }
 
+const ANTES = 5; // segundos de folga antes da dança, na janela do vídeo
 // O ponto do vídeo de Júnior Viégas: na animação, onde começa o ciclo; sem ela, onde começa a explicação.
 function pontoDoVideo(p) {
   const d = p.animacao && window.PASSOS[p.animacao];
   const video = d ? FICHAS[p.animacao].video : p.video;
   const t = d ? Math.floor(d.fonte.inicio_s + d.ciclo.inicio / d.fps) : window.DESCRICOES[p.id]?.demo ?? 0;
-  return { url: `https://www.youtube.com/watch?v=${video}&t=${t}s`, hora: `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}` };
+  const fim = d ? d.fonte.fim_s : window.DESCRICOES[p.id]?.fim ?? 53;
+  return { video, t, fim, volta: d ? Math.max(20, Math.floor(d.fonte.inicio_s)) : t, // antes de 20 s é vinheta
+     comeco: d ? Math.max(Math.floor(d.fonte.inicio_s), t - ANTES) : t, url: `https://www.youtube.com/watch?v=${video}&t=${t}s`, hora: `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}` };
 }
+let videoDe = null;
 function mostrarLinkDoVideo(p) {
+  if (p?.id !== videoDe) { fecharVideo(); videoDe = p?.id; }
   const a = document.getElementById("no-video");
   a.hidden = !p || !p.video;
   if (a.hidden) return;
@@ -1404,6 +1435,63 @@ function mostrarLinkDoVideo(p) {
   a.href = url;
   a.innerHTML = `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="17" height="13" rx="3"/><path d="M8.25 7.25v5.5L12.75 10z" fill="currentColor"/></svg>Ver Júnior Viégas ${p.animacao ? "dançando" : "ensinando"}, em ${hora}`;
 }
+
+// O vídeo toca ao lado do boneco e repete só o trecho do passo. O player só é carregado
+// quando a pessoa pede. Em file:// o YouTube recusa o player, então o link abre o site dele.
+const janelaVideo = document.getElementById("janela-video");
+const YT = "https://www.youtube-nocookie.com";
+let trechoVideo = null;
+function abrirVideo(p) {
+  const { video, fim, volta, comeco, url } = pontoDoVideo(p);
+  trechoVideo = { volta, fim, antes: comeco };
+  const q = document.createElement("iframe");
+  q.title = `Júnior Viégas: ${p.nome}`;
+  q.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+  q.referrerPolicy = "strict-origin-when-cross-origin";
+  // O YouTube cobre o vídeo com título e botões nos primeiros segundos: começa um pouco antes da
+  // dança, para ela aparecer limpa, e a volta é para o começo da explicação, não de tão perto.
+  q.src = `${YT}/embed/${video}?start=${comeco}&autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+  q.addEventListener("load", () => q.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), YT));
+  document.getElementById("jv-quadro").replaceChildren(q);
+  document.getElementById("jv-youtube").href = url;
+  janelaVideo.hidden = false;
+  document.body.classList.add("com-video");
+  abrirEspaco();
+  document.getElementById("no-video").setAttribute("aria-expanded", "true");
+  if (innerWidth <= 900) scrollTo({ top: 0 });
+}
+function fecharVideo(devolverFoco) {
+  if (janelaVideo.hidden) return;
+  trechoVideo = null;
+  document.getElementById("jv-quadro").replaceChildren();
+  janelaVideo.hidden = true;
+  document.body.classList.remove("com-video");
+  abrirEspaco();
+  const a = document.getElementById("no-video");
+  a.setAttribute("aria-expanded", "false");
+  if (devolverFoco) a.focus();
+}
+addEventListener("message", (ev) => {
+  const q = document.querySelector("#jv-quadro iframe");
+  if (!q || !trechoVideo || ev.source !== q.contentWindow || ev.origin !== YT) return;
+  let agora;
+  try { agora = JSON.parse(ev.data).info?.currentTime; } catch { return; }
+  if (typeof agora !== "number") return;
+  // Só volta se o vídeo chegou ao fim do trecho tocando; quem arrastou a barra continua de onde quis.
+  const { volta, fim, antes } = trechoVideo;
+  trechoVideo.antes = agora;
+  if (antes < fim && agora >= fim && agora - antes < 1.5) {
+    trechoVideo.antes = volta;
+    q.contentWindow.postMessage(JSON.stringify({ event: "command", func: "seekTo", args: [volta, true] }), YT);
+  }
+});
+document.getElementById("no-video").addEventListener("click", (ev) => {
+  if (!location.protocol.startsWith("http") || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+  ev.preventDefault();
+  if (janelaVideo.hidden) abrirVideo(POR_ID[atual]); else fecharVideo();
+});
+document.getElementById("jv-fechar").addEventListener("click", () => fecharVideo(true));
+addEventListener("keydown", (ev) => { if (ev.key === "Escape") fecharVideo(true); });
 
 // Em que fontes o passo aparece, com os números de cada uma.
 function fontesDoPasso(p) {
@@ -1516,6 +1604,7 @@ function rota() {
   const h = location.hash.slice(1);
   const id = h.startsWith("passo-") ? h.slice(6) : null;
   if (!id || !POR_ID[id]) {
+    fecharVideo();
     grade.hidden = false;
     document.title = "Passos do frevo";
     if (h === "creditos") document.getElementById("creditos").scrollIntoView();
@@ -1663,11 +1752,19 @@ function ajustarLetreiro() {
   }
 }
 
+// Com o vídeo ao lado, o boneco chega um pouco para a esquerda (no celular o vídeo fica em cima).
+function abrirEspaco() {
+  const r = palco.getBoundingClientRect();
+  if (!janelaVideo.hidden && innerWidth > 900) camera.setViewOffset(r.width, r.height, r.width * 0.05, 0, r.width, r.height);
+  else camera.clearViewOffset();
+}
+
 function redimensionar() {
   const r = palco.getBoundingClientRect();
   ajustarLetreiro();
   renderer.setSize(r.width, r.height, false);
   camera.aspect = r.width / r.height;
+  abrirEspaco();
   camera.updateProjectionMatrix();
   const ativa = document.querySelector(".vistas button[aria-pressed='true']");
   if (ativa) irPara(ativa.dataset.vista, true);
