@@ -1434,14 +1434,26 @@ function pontoDoVideo(p) {
      comeco: d ? Math.max(Math.floor(d.fonte.inicio_s), t - ANTES) : t, url: `https://www.youtube.com/watch?v=${video}&t=${t}s`, hora: `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}` };
 }
 let videoDe = null;
+const ICONE_VER = `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="17" height="13" rx="3"/><path d="M8.25 7.25v5.5L12.75 10z" fill="currentColor"/></svg>`;
+const ICONE_FECHAR = `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="3.5" width="17" height="13" rx="3"/><path d="M7.5 7.5l5 5M12.5 7.5l-5 5"/></svg>`;
+// O mesmo botão abre e fecha o vídeo, e o texto diz o que ele faz agora.
+function rotuloDoVideo() {
+  const a = document.getElementById("no-video"), p = POR_ID[atual];
+  if (a.hidden || !p) return;
+  const aberto = !document.getElementById("janela-video").hidden;
+  a.innerHTML = aberto ? `${ICONE_FECHAR}Fechar o vídeo de Júnior Viégas`
+    : `${ICONE_VER}Ver Júnior Viégas ${p.animacao ? "dançando" : "ensinando"}, em ${pontoDoVideo(p).hora}`;
+}
 function mostrarLinkDoVideo(p) {
+  // Quem estava com o vídeo aberto continua com ele aberto no passo seguinte.
+  const aberto = !document.getElementById("janela-video").hidden;
   if (p?.id !== videoDe) { fecharVideo(); videoDe = p?.id; }
   const a = document.getElementById("no-video");
   a.hidden = !p || !p.video;
   if (a.hidden) return;
-  const { url, hora } = pontoDoVideo(p);
-  a.href = url;
-  a.innerHTML = `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="17" height="13" rx="3"/><path d="M8.25 7.25v5.5L12.75 10z" fill="currentColor"/></svg>Ver Júnior Viégas ${p.animacao ? "dançando" : "ensinando"}, em ${hora}`;
+  a.href = pontoDoVideo(p).url;
+  if (aberto && document.getElementById("janela-video").hidden && location.protocol.startsWith("http")) abrirVideo(p);
+  rotuloDoVideo();
 }
 
 // O vídeo toca ao lado do boneco e repete só o trecho do passo. O player só é carregado
@@ -1466,6 +1478,7 @@ function abrirVideo(p) {
   document.body.classList.add("com-video");
   abrirEspaco();
   document.getElementById("no-video").setAttribute("aria-expanded", "true");
+  rotuloDoVideo();
   if (innerWidth <= 900) scrollTo({ top: 0 });
 }
 function fecharVideo(devolverFoco) {
@@ -1477,6 +1490,7 @@ function fecharVideo(devolverFoco) {
   abrirEspaco();
   const a = document.getElementById("no-video");
   a.setAttribute("aria-expanded", "false");
+  rotuloDoVideo();
   if (devolverFoco) a.focus();
 }
 addEventListener("message", (ev) => {
@@ -1627,6 +1641,8 @@ function rota() {
     return;
   }
   grade.hidden = true;
+  // No celular a lista fica embaixo: ao escolher um passo, a tela volta para o boneco.
+  if (atual !== id && innerWidth <= 900) scrollTo({ top: 0, behavior: "smooth" });
   atual = id;
   if (p.animacao) {
     document.body.classList.remove("sem-anim");
