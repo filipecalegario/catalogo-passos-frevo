@@ -80,6 +80,9 @@
   .letreiro p { margin-top: 8px; }
   .voltar { pointer-events: auto; display: inline-flex; align-items: center; gap: 4px; min-height: 2.5rem; font-weight: 600; text-decoration: none; }
   .voltar svg { width: 1rem; height: 1rem; }
+  .no-video { pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 2.5rem; font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .no-video[hidden] { display: none; }
+  .no-video svg { width: 1.25rem; height: 1.25rem; flex: none; }
   .rotulo3d { position: absolute; transform: translate(-50%, 0); font-family: var(--letreiro); font-weight: 700; font-size: var(--g); line-height: 1.1; pointer-events: none; white-space: nowrap; }
   .vistas { position: absolute; right: 16px; top: 16px; }
   .legenda { position: absolute; right: 16px; top: 64px; font-size: var(--p); text-align: right; }
@@ -187,6 +190,10 @@
   @media (max-width: 900px) {
     body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 70vh auto auto; height: auto; overflow: auto; }
     aside { grid-column: 1; grid-row: 3; padding: 24px 16px; }
+    /* Sem boneco, o palco encolhe para a descrição já aparecer na primeira tela */
+    body.sem-anim { grid-template-rows: 24rem auto auto; }
+    #semanimacao { padding: 10rem 16px 16px; gap: 0; }
+    #semanimacao svg { width: 7.5rem; margin-bottom: 8px; }
     footer { padding: 8px 16px; grid-row: 2; grid-template-columns: auto minmax(0, 1fr); }
     .comandos { grid-column: 1 / -1; justify-content: space-between; }
     .legenda { display: none; }
@@ -205,6 +212,7 @@
 <script src="assets/manequim.js"></script>
 <script src="assets/icones.js"></script>
 <script src="passos/catalogo.js"></script>
+<script src="passos/descricoes.js"></script>
 <script src="passos/tesoura.js"></script>
 <script type="importmap">
 { "imports": {
@@ -298,6 +306,7 @@
     <a class="voltar" href="#catalogo"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Todos os passos</a>
     <h1 id="nome">Tesoura</h1>
     <p id="subtitulo"></p>
+    <a class="no-video" id="no-video" target="_blank" rel="noopener" hidden></a>
   </div>
   <div class="legenda" aria-hidden="true">
     lado direito do passista <span style="background: var(--vermelho)"></span><br>
@@ -1327,6 +1336,7 @@ function aplicar() {
       : `Passo ${f.numero} da série Frevo Online. Trecho inteiro do vídeo, ${fmt.format(principal.dur)} s.`;
     document.title = `${f.nome}: passos de frevo em 3D`;
   }
+  mostrarLinkDoVideo(comparar ? null : POR_ID[atual]);
   ajustarLetreiro();
   rotulo1.textContent = comparar ? f.numero : "";
   rotulo2.textContent = comparar ? FICHAS[comparar].numero : "";
@@ -1379,10 +1389,26 @@ function montarCatalogo() {
   }
 }
 
+// O ponto do vídeo de Júnior Viégas: na animação, onde começa o ciclo; sem ela, onde começa a explicação.
+function pontoDoVideo(p) {
+  const d = p.animacao && window.PASSOS[p.animacao];
+  const video = d ? FICHAS[p.animacao].video : p.video;
+  const t = d ? Math.floor(d.fonte.inicio_s + d.ciclo.inicio / d.fps) : window.DESCRICOES[p.id]?.demo ?? 0;
+  return { url: `https://www.youtube.com/watch?v=${video}&t=${t}s`, hora: `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}` };
+}
+function mostrarLinkDoVideo(p) {
+  const a = document.getElementById("no-video");
+  a.hidden = !p || !p.video;
+  if (a.hidden) return;
+  const { url, hora } = pontoDoVideo(p);
+  a.href = url;
+  a.innerHTML = `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="3.5" width="17" height="13" rx="3"/><path d="M8.25 7.25v5.5L12.75 10z" fill="currentColor"/></svg>Ver Júnior Viégas ${p.animacao ? "dançando" : "ensinando"}, em ${hora}`;
+}
+
 // Em que fontes o passo aparece, com os números de cada uma.
 function fontesDoPasso(p) {
   const f = p.fontes, itens = [];
-  if (f.fo) itens.push(`<b>Frevo Online</b>, de Júnior Viégas: passo ${f.fo}.${p.video ? ` <a href="https://www.youtube.com/watch?v=${p.video}" target="_blank" rel="noopener">Ver o vídeo no YouTube</a>.` : ""}`);
+  if (f.fo) itens.push(`<b>Frevo Online</b>, de Júnior Viégas: passo ${f.fo}.${p.video ? ` <a href="${pontoDoVideo(p).url}" target="_blank" rel="noopener">Ver o vídeo, em ${pontoDoVideo(p).hora}</a>.` : ""}`);
   if (f.mnp) itens.push(`<b>Método Nascimento do Passo</b>: passo ${f.mnp} dos 40, na ${["primeira", "segunda", "terceira", "quarta"][p.parte - 1]} parte da aula (lista publicada por Rocha de Oliveira, 2003, p. 231).`);
   if (f.lex) itens.push(`<b>Léxico de Rocha de Oliveira</b> (2003, p. 449 a 452): verbete ${f.lex}${p.ingles ? `, traduzido como “${p.ingles}”` : ""}.`);
   if (f.manejo) itens.push(`<b>Manejo de sombrinha</b> de Ângelo Madureira, no léxico de Rocha de Oliveira (2003): ${f.manejo}${p.ingles ? `, “${p.ingles}”` : ""}.`);
@@ -1395,7 +1421,6 @@ function montarFicha() {
   const p = POR_ID[atual];
   const f = FICHAS[slug];
   const d = window.PASSOS[slug];
-  const t0 = Math.floor(d.fonte.inicio_s + d.ciclo.inicio / d.fps);
   document.getElementById("ficha").innerHTML = `
     <h2 class="so-leitor">${f.nome}</h2>
     ${f.como ? `<h3>Como é</h3><p>${f.como}</p>` : ""}
@@ -1407,23 +1432,24 @@ function montarFicha() {
     <h3>Movimento</h3>
     <p>Estimado por computador a partir do vídeo de Júnior Viégas, com uma câmera só. Pode ter erros, sobretudo na profundidade e nos giros. A referência é sempre o vídeo.</p>
     <details><summary>Como foi feito</summary><p>A pose foi estimada quadro a quadro com o MediaPipe e aplicada ao boneco. O ciclo é o trecho do vídeo que mais se repete, emendado para não pular. A sombrinha foi localizada pela cor.</p></details>
-    <p><a href="https://www.youtube.com/watch?v=${f.video}&t=${t0}s" target="_blank" rel="noopener">Ver o vídeo, no ponto do ciclo</a></p>
     ${CREDITO_CURTO}
   `;
 }
 
 // Passo ainda sem animação: ícone grande no palco e ficha só com as fontes.
 function mostrarSemAnimacao(p) {
+  const d = window.DESCRICOES[p.id];
   const el = document.getElementById("semanimacao");
   el.hidden = false;
-  el.innerHTML = `${iconeSVG(p)}<p>Este passo ainda não foi animado.</p>${p.video ? `<p><a href="https://www.youtube.com/watch?v=${p.video}" target="_blank" rel="noopener">Ver o vídeo no YouTube</a></p>` : ""}`;
+  el.innerHTML = `${iconeSVG(p)}<p>Este passo ainda não foi animado.</p>`;
+  mostrarLinkDoVideo(p);
   document.getElementById("nome").textContent = p.nome;
   document.getElementById("letreiro").classList.remove("comparando");
   document.getElementById("subtitulo").textContent = descricaoCurta(p);
   ajustarLetreiro();
   rotulo1.textContent = rotulo2.textContent = "";
   document.title = `${p.nome}: passos de frevo`;
-  document.getElementById("ficha").innerHTML = `<h2 class="so-leitor">${p.nome}</h2><h3>Fontes</h3>${fontesDoPasso(p)}${CREDITO_CURTO}`;
+  document.getElementById("ficha").innerHTML = `<h2 class="so-leitor">${p.nome}</h2><h3>Como é</h3>${d.como.map((t) => `<p>${t}</p>`).join("")}<h3>Fontes</h3>${fontesDoPasso(p)}<p class="fonte">Texto desta ficha: ${d.fontes}</p>${CREDITO_CURTO}`;
   montarCatalogo();
 }
 
@@ -1617,7 +1643,7 @@ addEventListener("keydown", (ev) => {
 });
 
 // O letreiro cresce até ocupar no máximo metade da largura do palco (a tela toda no
-// celular) e um quarto da altura; nomes longos ficam menores e não cobrem o boneco.
+// celular) e um quinto da altura; nomes longos ficam menores e não cobrem o boneco.
 function ajustarLetreiro() {
   const h1 = document.getElementById("nome");
   const r = palco.getBoundingClientRect();
@@ -1627,7 +1653,7 @@ function ajustarLetreiro() {
   const b = document.querySelector(".vistas").getBoundingClientRect();
   const livre = b.width && b.top - r.top < 100 ? b.left - r.left - 40 : r.width - 48;
   const maxL = estreito ? r.width - 48 : Math.min(r.width * 0.5, livre);
-  const maxA = r.height * (comparando ? 0.17 : 0.24);
+  const maxA = r.height * (comparando ? 0.17 : 0.2);
   let tam = Math.min(comparando ? 74 : 144, r.width * (comparando ? 0.05 : 0.1));
   h1.style.fontSize = `${tam}px`;
   h1.style.maxWidth = `${maxL}px`;
