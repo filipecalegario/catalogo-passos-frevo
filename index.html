@@ -805,7 +805,7 @@ matMalha.onBeforeCompile = (sh) => {
     diffuseColor.rgb *= mix(cor, lado, friso);`);
 };
 // Os corpos 1 a 4 vêm do GNM Body do Google (assets/corpos-gnm.js, Apache 2.0, feito por
-// ferramentas/gerar_corpos_gnm.py). O corpo 1 é o padrão.
+// ferramentas/gerar_corpos_gnm.py). O corpo 2 é o padrão.
 let pedidoGnm = null;
 const carregarGnm = () => (pedidoGnm ??= new Promise((ok, falha) => {
   const sc = document.createElement("script");
@@ -928,7 +928,7 @@ async function carregarModelo(corpo) {
 }
 aplicarTema(new URLSearchParams(location.search).get("tema") || (() => { try { return localStorage.getItem("frevo-tema"); } catch { return null; } })() || "meio-dia");
 let corpoAtual = new URLSearchParams(location.search).get("corpo") || (() => { try { return localStorage.getItem("frevo-corpo"); } catch { return null; } })();
-if (!/^(manequim|[0-3])$/.test(corpoAtual)) corpoAtual = "0"; // o corpo 1 é o padrão; sem o arquivo dele, entra o manequim
+if (!/^(manequim|[0-3])$/.test(corpoAtual)) corpoAtual = "1"; // o corpo 2 é o padrão; sem o arquivo dele, entra o manequim
 if (usarYbot) corpoAtual = "manequim";
 let modeloBase = await carregarModelo(corpoAtual).catch(() => carregarModelo(corpoAtual = "manequim"));
 
