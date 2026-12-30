@@ -94,6 +94,10 @@
   #semanimacao svg { width: min(15rem, 40vw); margin-bottom: 16px; }
   body.sem-anim footer, body.sem-anim .modos, body.sem-anim .legenda, body.sem-anim .vistas { display: none; }
 
+  /* Aviso sobre o movimento: no canto do palco; no celular, logo abaixo dos controles */
+  .aviso { grid-column: 1; grid-row: 1; z-index: 1; justify-self: start; align-self: end; max-width: 17rem; margin: 0 0 16px 24px; font-size: var(--p); pointer-events: none; }
+  body.sem-anim .aviso { display: none; }
+
   /* Vídeo de Júnior Viégas ao lado do boneco */
   .janela-video { grid-column: 1; grid-row: 1; z-index: 5; justify-self: end; align-self: center; margin-right: 16px; width: min(24rem, 40%); min-width: 20rem; overflow: hidden; border-radius: var(--raio); background: var(--fundo); }
   .janela-video[hidden] { display: none; }
@@ -190,7 +194,7 @@
     .voltar:hover { text-decoration: underline; }
     .jv-topo button:hover { background: var(--suave); }
   }
-  @media (max-width: 1250px) and (min-width: 901px) { footer { grid-template-columns: auto minmax(0, 1fr); } .comandos { grid-column: 1 / -1; } }
+  @media (max-width: 1250px) and (min-width: 901px) { .aviso { max-width: 14rem; } footer { grid-template-columns: auto minmax(0, 1fr); } .comandos { grid-column: 1 / -1; } }
   @media (max-width: 700px) {
     .g-topo { grid-template-columns: 1fr; }
     .filtros { position: static; }
@@ -199,18 +203,20 @@
     .ladrilhos { grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); }
   }
   @media (max-width: 900px) {
-    body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 70vh auto auto; height: auto; overflow: auto; }
-    aside { grid-column: 1; grid-row: 3; padding: 24px 16px; }
+    body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 70vh auto auto auto; height: auto; overflow: auto; }
+    aside { grid-column: 1; grid-row: 4; padding: 24px 16px; }
+    .aviso { grid-row: 3; justify-self: stretch; max-width: none; margin: 0; padding: 16px 16px 0; background: var(--painel); }
     /* Sem boneco, o palco encolhe para a descrição já aparecer na primeira tela */
-    body.sem-anim { grid-template-rows: 24rem auto auto; }
+    body.sem-anim { grid-template-rows: 24rem auto auto auto; }
     #semanimacao { padding: 10rem 16px 16px; gap: 0; }
     #semanimacao svg { width: 7.5rem; margin-bottom: 8px; }
     /* O vídeo entra acima do palco, e o boneco fica logo embaixo */
-    body.com-video { grid-template-rows: auto 70vh auto auto; }
-    body.com-video.sem-anim { grid-template-rows: auto 24rem auto auto; }
+    body.com-video { grid-template-rows: auto 70vh auto auto auto; }
+    body.com-video.sem-anim { grid-template-rows: auto 24rem auto auto auto; }
     body.com-video #palco { grid-row: 2; }
     body.com-video footer { grid-row: 3; }
-    body.com-video aside { grid-row: 4; }
+    body.com-video .aviso { grid-row: 4; }
+    body.com-video aside { grid-row: 5; }
     .janela-video { width: 100%; margin: 0; border-radius: 0; }
     footer { padding: 8px 16px; grid-row: 2; grid-template-columns: auto minmax(0, 1fr); }
     .comandos { grid-column: 1 / -1; justify-content: space-between; }
@@ -344,6 +350,8 @@
     <button data-modo="pegadas" aria-pressed="true">Pegadas</button>
   </div>
 </main>
+
+<p class="aviso" id="aviso">Movimento extraído automaticamente de um vídeo gravado com uma câmera só. Pode não corresponder ao original. É um esforço em andamento, que vai melhorar nas próximas versões.</p>
 
 <section class="janela-video" id="janela-video" aria-label="Vídeo de Júnior Viégas" hidden>
   <div class="jv-topo">
@@ -1518,7 +1526,7 @@ function montarFicha() {
     ${fontesDoPasso(p)}
     <p class="fonte">Textos desta ficha: ${f.fontes}</p>
     <h3>Movimento</h3>
-    <p>Estimado por computador a partir do vídeo de Júnior Viégas, com uma câmera só. Pode ter erros, sobretudo na profundidade e nos giros. A referência é sempre o vídeo.</p>
+    <p>Estimado por computador a partir do vídeo de Júnior Viégas, com uma câmera só. Os erros aparecem sobretudo na profundidade e nos giros. A referência é sempre o vídeo.</p>
     <details><summary>Como foi feito</summary><p>A pose foi estimada quadro a quadro com o MediaPipe e aplicada ao boneco. O ciclo é o trecho do vídeo que mais se repete, emendado para não pular. A sombrinha foi localizada pela cor.</p></details>
     ${CREDITO_CURTO}
   `;
