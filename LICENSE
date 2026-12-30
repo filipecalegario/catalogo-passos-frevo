@@ -23,3 +23,5 @@ SOFTWARE.
 The MIT license covers the code only (index.html and ferramentas/). The catalogue
 data, texts and pictograms are under CC BY-NC-SA 4.0 (see LICENSE-DADOS.md), and
 the mannequin in assets/manequim.js and fontes/manequim/ is CC0, by third parties.
+assets/corpos-gnm.js is derived from GNM Body (Google LLC), modified, under the
+Apache License 2.0 (see fontes/gnm/LICENSE).

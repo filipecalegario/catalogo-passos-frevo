@@ -1,6 +1,6 @@
 # Passos do frevo
 
-Catálogo visual dos passos de frevo do Recife: uma grade com 122 passos e manejos de sombrinha, cada um com um pictograma tirado do nome, e alguns passos dançados por um manequim 3D articulado, com esqueleto visível, sombrinha, câmera livre e as fontes de cada passo.
+Catálogo visual dos passos de frevo do Recife: uma grade com 122 passos e manejos de sombrinha, cada um com um pictograma tirado do nome, e alguns passos dançados por um boneco 3D articulado, com esqueleto visível, sombrinha, câmera livre e as fontes de cada passo.
 
 Página: https://filipecalegario.github.io/catalogo-passos-frevo/ (em construção, acesso com senha)
 
@@ -21,6 +21,7 @@ A plataforma de visualização e agregação é de Filipe Calegario: a página, 
 
 - Código (`index.html`, `ferramentas/`): MIT, em `LICENSE`.
 - Dados e textos do catálogo (`passos/`, nomes, traduções, descrições, fichas) e pictogramas (`assets/icones.js`): CC BY-NC-SA 4.0, em `LICENSE-DADOS.md`, a mesma licença da tese de onde vêm o léxico e as descrições. Uso não comercial, com crédito às pessoas acima e com a mesma licença em obras derivadas.
+- Corpos 1 a 4 (`assets/corpos-gnm.js`): derivados do GNM Body, do Google, Apache 2.0 (`fontes/gnm/LICENSE`).
 - Manequim (`assets/manequim.js`, `fontes/manequim/`): domínio público (CC0), de terceiros.
 
 ## Abrir
@@ -54,9 +55,17 @@ Ambiente: `python3 -m venv .venv && .venv/bin/pip install mediapipe opencv-pytho
 - `referencias/LEIA.md`: índice comentado de trabalhos sobre Labanotation, captura de movimento a partir de vídeo, bases de dados de dança e pesquisas sobre frevo.
 - `fontes/surrey/Rocha-de-Oliveira-2003-Frevo-a-Classical-Brazilian-Dance.pdf` (fora do git, baixar do link): tese de Maria Goretti Rocha de Oliveira (University of Surrey, 2003, acesso aberto, CC BY-NC-SA 4.0), baixada de https://openresearch.surrey.ac.uk/esploro/outputs/doctoral/Frevo-a-Classical-Brazilian-Dance/99513358102346 . Traz os 40 passos do método de Nascimento do Passo (p. 231), um léxico de 84 passos (p. 449 a 452) e cinetogramas Laban. Texto extraído em `fontes/surrey/tese.txt` (OCR com erros).
 
-## O manequim
+## O corpo do boneco
 
-O corpo é o "3D Male Base (Rigged)", manequim liso e sem rosto de orange-juice-games, mantido por BoQsc em https://github.com/BoQsc/Godot-Male-Base-Mesh, em domínio público (CC0; cópia do GLB e da licença em `fontes/manequim/`). Está embutido em `assets/manequim.js` (base64, cerca de 125 KB) para a página abrir direto do disco. O esqueleto dele segue o padrão Rigify do Blender; `adaptarRigify()` no `index.html` gira o modelo para olhar para +z, dá aos ossos os nomes do Mixamo que o resto do código usa e cria as pontas da cabeça e dos pés. Ele substituiu o Y Bot da Mixamo, cuja licença não permite redistribuir o arquivo; numa cópia local que tenha `assets/ybot.js`, `index.html?manequim=ybot` ainda usa o Y Bot. Os dados não desenham o corpo: cada osso do manequim é girado para apontar para onde aponta o osso do passista (quadril, coluna em três partes, cabeça, braços, mãos, pernas e pés), com o joelho e o cotovelo orientados pelo plano do membro. O manequim é escalado pela perna do passista e apoiado no chão pela sola. A pele é pintada pelo peso dos ossos: lado direito do passista em vermelho, esquerdo em azul.
+### Manequim
+
+O manequim é a segunda opção em "Corpo", e entra também quando o arquivo dos corpos do GNM não carrega. É o "3D Male Base (Rigged)", manequim liso e sem rosto de orange-juice-games, mantido por BoQsc em https://github.com/BoQsc/Godot-Male-Base-Mesh, em domínio público (CC0; cópia do GLB e da licença em `fontes/manequim/`). Está embutido em `assets/manequim.js` (base64, cerca de 125 KB) para a página abrir direto do disco. O esqueleto dele segue o padrão Rigify do Blender; `adaptarRigify()` no `index.html` gira o modelo para olhar para +z, dá aos ossos os nomes do Mixamo que o resto do código usa e cria as pontas da cabeça e dos pés. Ele substituiu o Y Bot da Mixamo, cuja licença não permite redistribuir o arquivo; numa cópia local que tenha `assets/ybot.js`, `index.html?manequim=ybot` ainda usa o Y Bot. Os dados não desenham o corpo: cada osso do manequim é girado para apontar para onde aponta o osso do passista (quadril, coluna em três partes, cabeça, braços, mãos, pernas e pés), com o joelho e o cotovelo orientados pelo plano do membro. O manequim é escalado pela perna do passista e apoiado no chão pela sola. A pele é pintada pelo peso dos ossos: lado direito do passista em vermelho, esquerdo em azul.
+
+### Corpos do GNM Body
+
+Em "Corpo", abaixo da ficha de cada passo, dá para escolher entre o manequim e quatro corpos (o 1 é o padrão) derivados do GNM Body v4 (Google, Apache 2.0, https://github.com/google/GNM; cópia da licença em `fontes/gnm/LICENSE`). O modelo original tem 37 mil vértices e pesos de 79 MB e roda em Python; aqui ele é usado só na preparação. `ferramentas/gerar_corpos_gnm.py` tira a pele externa, reduz para cerca de 9.800 vértices e grava `assets/corpos-gnm.js` (736 KB). O corpo 1 é a média do modelo com o peito alisado; os corpos 2 a 4 são sorteios do modelo, com ossos e volumes diferentes e o mesmo rosto. `montarGnm()` monta o esqueleto com os nomes do Mixamo; `torcer()` refaz as juntas auxiliares de torção do GNM, que repartem o giro da mão pelo antebraço, e fecha os dedos no cabo da sombrinha. A malha de dança é só cor, calculada na pose de repouso. Limites: o modelo foi treinado com adultos sobretudo da América do Norte e da Europa, não corrige as dobras fundas (pode perder volume em joelho e quadril muito fechados) e ainda é uma versão preliminar.
+
+Para gerar de novo: Python 3.12, `git clone https://github.com/google/GNM`, `pip install --no-deps -e GNM`, depois `pip install numpy scipy trimesh fast-simplification huggingface_hub etils jaxtyping typeguard==2.13.3 absl-py importlib_resources immutabledict opt-einsum tqdm` e `python ferramentas/gerar_corpos_gnm.py`.
 
 ## Limites conhecidos
 

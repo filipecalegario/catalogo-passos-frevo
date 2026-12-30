@@ -102,6 +102,7 @@
   aside > .fonte { margin-top: 4px; }
   #ficha .credito-curto { margin-top: 24px; font-size: var(--p); }
   .aside-temas { margin-top: 32px; }
+  .corpos { margin-top: 8px; }
 
   /* A linha inteira abre o passo */
   .catalogo li { position: relative; display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 2.5rem; margin: 0 -8px; padding: 4px 8px; border-radius: 5px; }
@@ -286,7 +287,7 @@
       <li><b>Nascimento do Passo</b>Francisco do Nascimento Filho (1936 a 2009) criou o Método Nascimento do Passo, que organiza o ensino do frevo em 40 passos básicos, e fundou em 1973 a escola que hoje é a Escola Municipal de Frevo Maestro Fernando Borges.</li>
       <li><b>Maria Goretti Rocha de Oliveira</b>Na tese <a href="https://openresearch.surrey.ac.uk/esploro/outputs/doctoral/Frevo-a-Classical-Brazilian-Dance/99513358102346" target="_blank" rel="noopener"><i>Frevo: a Classical Brazilian Dance</i></a> (University of Surrey, 2003, acesso aberto, CC BY-NC-SA 4.0), publicou a lista dos 40 passos do método, um léxico de 84 passos com tradução para o inglês e as descrições em notação Laban usadas nas fichas.</li>
       <li><b>Ângelo Madureira</b>Os manejos de sombrinha registrados no léxico da tese de Rocha de Oliveira.</li>
-      <li><b>Ferramentas de terceiros</b>Manequim <a href="https://github.com/BoQsc/Godot-Male-Base-Mesh" target="_blank" rel="noopener">3D Male Base</a> (orange-juice-games, domínio público CC0), three.js, MediaPipe (Google) e as fontes Big Shoulders Display e Literata (Google Fonts).</li>
+      <li><b>Ferramentas de terceiros</b>Manequim <a href="https://github.com/BoQsc/Godot-Male-Base-Mesh" target="_blank" rel="noopener">3D Male Base</a> (orange-juice-games, domínio público CC0), three.js, MediaPipe (Google) e as fontes Big Shoulders Display e Literata (Google Fonts). Corpos 1 a 4: derivados do <a href="https://github.com/google/GNM" target="_blank" rel="noopener">GNM Body</a>, do Google (Apache 2.0), com a malha reduzida e a roupa desenhada para este catálogo.</li>
     </ul>
   </section>
 </section>
@@ -337,6 +338,14 @@
 
 <aside>
   <div id="ficha" aria-live="polite"></div>
+  <h2 id="t-corpo">Corpo</h2>
+  <div class="corpos seg" role="group" aria-labelledby="t-corpo">
+    <button data-corpo="manequim">Manequim</button>
+    <button data-corpo="0">1</button>
+    <button data-corpo="1">2</button>
+    <button data-corpo="2">3</button>
+    <button data-corpo="3">4</button>
+  </div>
   <h2>Catálogo</h2>
   <p class="fonte">Os nomes mais claros ainda não têm animação.</p>
   <ul class="catalogo" id="catalogo"></ul>
@@ -768,18 +777,136 @@ if (usarYbot && !window.MODELO_YBOT) await new Promise((ok) => {
   document.head.append(sc);
 });
 
-async function carregarModelo() {
+// O corpo do GNM veste uma malha de dança desenhada na própria cor: como a costura é calculada
+// na pose de repouso, ponto a ponto, ela sai nítida mesmo com poucos triângulos. A costura é um
+// plano atravessado em cada braço: corta a manga e, seguindo pelo tronco, encontra o do outro
+// lado num V. Daí para fora é a cor do lado: vermelho à direita do passista, azul à esquerda.
+const roupa = {
+  uBraco: { value: new THREE.Vector3() }, uBracoDir: { value: new THREE.Vector3() }, uPescoco: { value: new THREE.Vector3() },
+  uPele: { value: new THREE.Color(COR.pele) }, uPano: { value: new THREE.Color(0xFFFDF6) }, uEsq: { value: new THREE.Color(COR.azul) }, uDir: { value: new THREE.Color(COR.vermelho) },
+};
+const matMalha = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0 });
+matMalha.onBeforeCompile = (sh) => {
+  Object.assign(sh.uniforms, roupa);
+  sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vRep;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvRep = position;");
+  sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
+    varying vec3 vRep;
+    uniform vec3 uBraco, uBracoDir, uPescoco, uPele, uPano, uEsq, uDir;
+    float borda(float d) { float w = max(fwidth(d), 0.0008); return smoothstep(-w, w, d); }`)
+    .replace("#include <color_fragment>", `#include <color_fragment>
+    vec3 pm = vec3(abs(vRep.x), vRep.yz);
+    vec3 lado = mix(uPele, vRep.x > 0.0 ? uEsq : uDir, 0.88);
+    float manga = dot(pm - uBraco, uBracoDir) - 0.075;
+    vec3 dg = (vRep - uPescoco - vec3(0.0, 0.035, 0.03)) * vec3(0.85, 1.0, 1.0);
+    float gola = max(0.105 - length(dg), vRep.y - uPescoco.y - 0.03);
+    vec3 cor = mix(uPano, uPele, borda(gola));
+    cor = mix(cor, lado, borda(manga));
+    float friso = 1.0 - borda(abs(manga + 0.012) - 0.004);
+    diffuseColor.rgb *= mix(cor, lado, friso);`);
+};
+// Os corpos 1 a 4 vêm do GNM Body do Google (assets/corpos-gnm.js, Apache 2.0, feito por
+// ferramentas/gerar_corpos_gnm.py). O corpo 1 é o padrão.
+let pedidoGnm = null;
+const carregarGnm = () => (pedidoGnm ??= new Promise((ok, falha) => {
+  const sc = document.createElement("script");
+  sc.src = "assets/corpos-gnm.js";
+  sc.onload = () => ok(window.CORPOS_GNM);
+  sc.onerror = () => { pedidoGnm = null; sc.remove(); falha(new Error("corpos-gnm")); };
+  document.head.append(sc);
+}));
+const NOMES_GNM = {
+  hips: "Hips", spine_1: "Spine", spine_2: "Spine1", spine_3: "Spine2", neck: "Neck", head: "Head",
+  shoulder: "Shoulder", arm: "Arm", elbow: "ForeArm", hand: "Hand", leg: "UpLeg", knee: "Leg", foot: "Foot", toe_base: "ToeBase",
+};
+function nomeGnm(n) {
+  const [, lado, resto] = /^(left_|right_)?(.*)$/.exec(n);
+  const L = { left_: "Left", right_: "Right" }[lado] || "";
+  const dedo = /^hand_([a-z]+)_(\d)$/.exec(resto);
+  if (dedo) return `mixamorig${L}Hand${dedo[1][0].toUpperCase()}${dedo[1].slice(1)}${dedo[2]}`;
+  const giro = /^([a-z]+)_twist_(\d)$/.exec(resto);
+  if (giro) return `mixamorig${L}${NOMES_GNM[giro[1]]}Giro${giro[2]}`;
+  return `mixamorig${L}${NOMES_GNM[resto] || resto}`;
+}
+// Monta a pele com esqueleto. Em repouso nenhum osso tem rotação, então a rotação local de
+// cada osso já é a diferença para o repouso, como as contas do GNM pedem.
+function montarGnm(D, qual) {
+  const bytes = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
+  const C = D.corpos[qual] || D.corpos[0];
+  const J = C.juntas.map((p) => new THREE.Vector3(...p));
+  const osso = (nome) => { const b = new THREE.Bone(); b.name = nome; return b; };
+  const ossos = D.nomes.map((n) => osso(nomeGnm(n)));
+  const giros = [];
+  const nJ = J.length;
+  for (let i = 0; i < nJ; i++) {
+    const pai = D.pais[i];
+    if (pai < 0 || pai === i) ossos[i].position.copy(J[i]);
+    else { ossos[pai].add(ossos[i]); ossos[i].position.copy(J[i]).sub(J[pai]); }
+  }
+  for (let i = nJ; i < ossos.length; i++) ossos[D.segue[i]].add(ossos[i]);
+  // Braço e coxa não torcem na raiz: a pele deles vai para um osso auxiliar que desfaz a torção.
+  const pele = [...ossos];
+  D.motor.forEach((m, i) => {
+    if (m < 0) return;
+    let alvo = ossos[i];
+    if (i < nJ) { alvo = osso(ossos[i].name + "Giro0"); ossos[i].add(alvo); pele[i] = alvo; }
+    giros.push([alvo.name, ossos[m].name, new THREE.Vector3(...D.eixos[D.segue[i]]), D.fracao[i] - (m === D.segue[i] ? 1 : 0)]);
+  });
+  const ponta = (pai, nome, p) => { const i = ossos.findIndex((b) => b.name === "mixamorig" + pai); const b = osso("mixamorig" + nome); ossos[i].add(b); b.position.set(...p).sub(J[i]); };
+  ponta("Head", "HeadTop_End", [0, C.topo[1], J[5].z]);
+  ponta("LeftToeBase", "LeftToe_End", C.pes[0]);
+  ponta("RightToeBase", "RightToe_End", C.pes[1]);
+
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(Float32Array.from(new Int16Array(bytes(C.pos).buffer), (v) => v / 10000), 3));
+  g.setAttribute("normal", new THREE.BufferAttribute(Float32Array.from(new Int8Array(bytes(C.nor).buffer), (v) => v / 127), 3));
+  g.setAttribute("skinIndex", new THREE.BufferAttribute(Uint16Array.from(bytes(D.ossos)), 4));
+  g.setAttribute("skinWeight", new THREE.BufferAttribute(bytes(D.pesos), 4, true));
+  g.setIndex(new THREE.BufferAttribute(new Uint16Array(bytes(D.tri).buffer), 1));
+  const malha = new THREE.SkinnedMesh(g, matMalha);
+  malha.name = "Corpo";
+  const grupo = new THREE.Group();
+  grupo.add(ossos[0], malha);
+  grupo.updateMatrixWorld(true);
+  malha.bind(new THREE.Skeleton(pele));
+  grupo.userData.giros = giros;
+  // Eixo de cada junta de dedo para fechar a mão: perpendicular ao dedo, no plano da palma.
+  const i_ = (n) => D.nomes.indexOf(n), dedos = [];
+  for (const lado of ["left", "right"]) {
+    const largura = J[i_(`${lado}_hand_pinky_1`)].clone().sub(J[i_(`${lado}_hand_index_1`)]).normalize();
+    for (const d of ["index", "middle", "ring", "pinky"]) [1.15, 1.35, 0.8].forEach((forca, k) => {
+      const a = i_(`${lado}_hand_${d}_${k + 1}`), dir = J[a + 1].clone().sub(J[a]).normalize();
+      const eixo = largura.clone().addScaledVector(dir, -largura.dot(dir)).normalize().multiplyScalar(lado === "left" ? 1 : -1);
+      dedos.push([ossos[a].name, lado === "left" ? "e" : "d", eixo, forca]);
+    });
+  }
+  for (const lado of ["left", "right"]) {
+    // O polegar fecha por cima dos outros dedos: gira na direção da palma.
+    const p1 = J[i_(`${lado}_hand_thumb_2`)], p2 = J[i_(`${lado}_hand_thumb_3`)], alvo = J[i_(`${lado}_hand_middle_2`)];
+    const eixo = p2.clone().sub(p1).cross(alvo.clone().sub(p1)).normalize();
+    [0.55, 0.7, 0.6].forEach((forca, k) => dedos.push([ossos[i_(`${lado}_hand_thumb_${k + 1}`)].name, lado === "left" ? "e" : "d", eixo, forca]));
+  }
+  grupo.userData.dedos = dedos;
+  // Marcas da malha de dança, na pose de repouso (ver matMalha).
+  const jt = (n) => J[i_(n)];
+  roupa.uBraco.value.copy(jt("left_arm"));
+  roupa.uBracoDir.value.copy(jt("left_elbow")).sub(jt("left_arm")).normalize();
+  roupa.uPescoco.value.copy(jt("neck"));
+  return grupo;
+}
+
+async function carregarModelo(corpo) {
   const ybot = usarYbot && window.MODELO_YBOT;
-  const bin = Uint8Array.from(atob(ybot ? window.MODELO_YBOT : window.MODELO_MANEQUIM), (c) => c.charCodeAt(0)).buffer;
-  const gltf = await new GLTFLoader().parseAsync(bin, "");
-  const cenaModelo = gltf.scene;
-  if (!ybot) adaptarRigify(cenaModelo);
+  const gnm = corpo === "manequim" ? null : await carregarGnm();
+  const bin = gnm ? null : Uint8Array.from(atob(ybot ? window.MODELO_YBOT : window.MODELO_MANEQUIM), (c) => c.charCodeAt(0)).buffer;
+  const cenaModelo = gnm ? montarGnm(gnm, +corpo) : (await new GLTFLoader().parseAsync(bin, "")).scene;
+  if (!ybot && !gnm) adaptarRigify(cenaModelo);
   // Pinta a pele pelo peso de cada osso: lado direito do passista em vermelho,
   // esquerdo em azul, tronco e cabeça neutros, com passagem suave entre eles.
   cenaModelo.traverse((o) => {
     if (!o.isSkinnedMesh) return;
     o.castShadow = true;
     o.frustumCulled = false;
+    if (o.material === matMalha) return;
     if (/Joints/i.test(o.name)) { o.material = matAneis; return; }
     const neutro_ = (n) => /Shoulder|shoulder|pelvis/.test(n);
     const ossos = o.skeleton.bones.map((b) => (neutro_(b.name) ? 0 : /Left|L$/.test(b.name) ? 1 : /Right|R$/.test(b.name) ? -1 : 0));
@@ -800,7 +927,10 @@ async function carregarModelo() {
   return cenaModelo;
 }
 aplicarTema(new URLSearchParams(location.search).get("tema") || (() => { try { return localStorage.getItem("frevo-tema"); } catch { return null; } })() || "meio-dia");
-const modeloBase = await carregarModelo();
+let corpoAtual = new URLSearchParams(location.search).get("corpo") || (() => { try { return localStorage.getItem("frevo-corpo"); } catch { return null; } })();
+if (!/^(manequim|[0-3])$/.test(corpoAtual)) corpoAtual = "0"; // o corpo 1 é o padrão; sem o arquivo dele, entra o manequim
+if (usarYbot) corpoAtual = "manequim";
+let modeloBase = await carregarModelo(corpoAtual).catch(() => carregarModelo(corpoAtual = "manequim"));
 
 // Nomes dos ossos do Mixamo (o carregador tira os dois-pontos de "mixamorig:").
 const OSSO = (n) => `mixamorig${n}`;
@@ -856,27 +986,7 @@ class Boneco {
     cena.add(this.raiz);
     this.corpo = new THREE.Group();           // o manequim, escalado e posto no lugar do passista
     this.raiz.add(this.corpo);
-    this.modelo = SkeletonUtils.clone(modeloBase);
-    this.corpo.add(this.modelo);
-    this.osso = {};
-    this.modelo.traverse((o) => { if (o.isBone) this.osso[o.name.replace(/^mixamorig:?/, "")] = o; });
-
-    // Pose de repouso (a do arquivo): posições e rotações no espaço do corpo.
-    this.modelo.updateMatrixWorld(true);
-    this.repouso = {};
-    for (const [n, b] of Object.entries(this.osso)) {
-      this.repouso[n] = { pos: b.getWorldPosition(new THREE.Vector3()), quat: b.getWorldQuaternion(new THREE.Quaternion()), local: b.quaternion.clone() };
-    }
-    const R = (n) => this.repouso[n].pos;
-    const dirR = (a, b) => R(b).clone().sub(R(a));
-    this.eixosRepouso = {
-      quadrilEsq: dirR("RightUpLeg", "LeftUpLeg"), troncoCima: dirR("Hips", "Spine2"),
-      ombroEsq: dirR("RightArm", "LeftArm"), peitoCima: dirR("Spine", "Neck"),
-      olhosEsq: new THREE.Vector3(1, 0, 0), // em repouso o manequim olha para +z
-    };
-    this.pernaModelo = dirR("LeftUpLeg", "LeftLeg").length() + dirR("LeftLeg", "LeftFoot").length();
-    this.alturaTornozelo = Math.min(R("LeftFoot").y, R("RightFoot").y);
-    this.alturaPonta = Math.min(R("LeftToe_End").y, R("RightToe_End").y);
+    this.vestir();
 
     // Esqueleto desenhado por cima.
     this.esqueleto = new THREE.Group();
@@ -908,6 +1018,36 @@ class Boneco {
     this.ultimo = -1;
     this.tempo = 0;
     this.polo = {};
+  }
+
+  // Põe no boneco uma cópia do corpo escolhido e mede a pose de repouso dele.
+  vestir() {
+    if (this.modelo) this.corpo.remove(this.modelo);
+    this.corpo.position.set(0, 0, 0);
+    this.corpo.scale.setScalar(1);
+    this.corpo.updateMatrixWorld(true);
+    this.modelo = SkeletonUtils.clone(modeloBase);
+    this.corpo.add(this.modelo);
+    this.osso = {};
+    this.modelo.traverse((o) => { if (o.isBone) this.osso[o.name.replace(/^mixamorig:?/, "")] = o; });
+
+    // Pose de repouso (a do arquivo): posições e rotações no espaço do corpo.
+    this.modelo.updateMatrixWorld(true);
+    this.repouso = {};
+    for (const [n, b] of Object.entries(this.osso)) {
+      this.repouso[n] = { pos: b.getWorldPosition(new THREE.Vector3()), quat: b.getWorldQuaternion(new THREE.Quaternion()), local: b.quaternion.clone() };
+    }
+    const R = (n) => this.repouso[n].pos;
+    const dirR = (a, b) => R(b).clone().sub(R(a));
+    this.eixosRepouso = {
+      quadrilEsq: dirR("RightUpLeg", "LeftUpLeg"), troncoCima: dirR("Hips", "Spine2"),
+      ombroEsq: dirR("RightArm", "LeftArm"), peitoCima: dirR("Spine", "Neck"),
+      olhosEsq: new THREE.Vector3(1, 0, 0), // em repouso o manequim olha para +z
+    };
+    this.nariz = modeloBase.userData.giros ? 0.02 : 0.25; // quanto o nariz fica abaixo das orelhas em repouso
+    this.pernaModelo = dirR("LeftUpLeg", "LeftLeg").length() + dirR("LeftLeg", "LeftFoot").length();
+    this.alturaTornozelo = Math.min(R("LeftFoot").y, R("RightFoot").y);
+    this.alturaPonta = Math.min(R("LeftToe_End").y, R("RightToe_End").y);
   }
 
   carregar(slug, laco) {
@@ -962,6 +1102,8 @@ class Boneco {
     const a = fq - k;
     const q1 = this.quadros[k], q2 = this.quadros[k2];
     const pts = this.pontos(q1.map((x, i) => x + (q2[i] - x) * a));
+    const perto = this.mao.slice(Math.max(k - 4, 0), k + 5), naD = perto.filter((m) => m === "d").length / perto.length;
+    this.pega = { d: naD, e: 1 - naD };
     this.posar(pts);
     this.posarSombrinha(k, tocando ? dt : 0);
     this.pisar(k);
@@ -992,6 +1134,20 @@ class Boneco {
   // Rotação que leva um osso de repouso (direção dR, referência sR) à direção d e referência s.
   rot(dR, sR, d, s) { return quatBase(d, s).multiply(quatBase(dR, sR).invert()); }
 
+  // Só nos corpos do GNM: reparte a torção de cada membro pelas juntas auxiliares, para o
+  // antebraço não estrangular quando a mão gira, e fecha os dedos no cabo da sombrinha.
+  torcer() {
+    const { giros, dedos } = modeloBase.userData;
+    if (!giros) return;
+    const o = (n) => this.osso[n.replace(/^mixamorig/, "")];
+    for (const [alvo, motor, eixo, f] of giros) {
+      const q = o(motor).quaternion, sinal = q.w < 0 ? -1 : 1;
+      const ang = 2 * Math.atan2(sinal * (q.x * eixo.x + q.y * eixo.y + q.z * eixo.z), sinal * q.w);
+      o(alvo).quaternion.setFromAxisAngle(eixo, f * ang);
+    }
+    for (const [n, lado, eixo, forca] of dedos) o(n).quaternion.setFromAxisAngle(eixo, forca * (0.2 + 0.8 * (this.pega?.[lado] ?? 0)));
+  }
+
   // Polo de um membro (para onde aponta o joelho ou o cotovelo): o meio do membro
   // afastado da reta entre as pontas. Com o membro esticado, usa a direção de apoio.
   poloMembro(chave, a, m, b, apoio) {
@@ -1021,7 +1177,7 @@ class Boneco {
     // Cabeça: orelhas dão o lado; o nariz, a frente (um pouco abaixo da linha das orelhas).
     const frente = sub("nariz", "@cabeca");
     const esqCab = sub("orelha_e", "orelha_d");
-    const Rc = quatBase(esqCab, frente.clone().negate()).multiply(quatBase(E.olhosEsq, new THREE.Vector3(0, 0.25, -1)).invert());
+    const Rc = quatBase(esqCab, frente.clone().negate()).multiply(quatBase(E.olhosEsq, new THREE.Vector3(0, this.nariz, -1)).invert());
     // quatBase(principal=lado, secundario=trás): a mesma convenção nos dois lados.
     this.girar("Neck", Rp.clone().slerp(Rc, 0.5));
     this.girar("Head", Rc);
@@ -1046,6 +1202,8 @@ class Boneco {
       const esqQ = new THREE.Vector3(1, 0, 0).applyQuaternion(Rq);
       this.girar(`${L}Foot`, this.rot(dirR(`${L}Foot`, `${L}Toe_End`), new THREE.Vector3(1, 0, 0), sub("pe_" + s, "tornozelo_" + s), esqQ));
     }
+
+    this.torcer();
 
     // Põe o quadril do manequim no quadril do passista e o pé mais baixo na altura do pé mais baixo dos dados.
     this.corpo.position.set(0, 0, 0);
@@ -1490,6 +1648,27 @@ function redimensionar() {
 new ResizeObserver(redimensionar).observe(palco);
 
 // Para testes: ir a um instante (segundos do ciclo ou do trecho) e pausar.
+const botoesCorpo = document.querySelectorAll(".corpos button");
+const marcarCorpo = () => botoesCorpo.forEach((b) => b.setAttribute("aria-pressed", b.dataset.corpo === corpoAtual));
+let vestido = corpoAtual;
+marcarCorpo();
+botoesCorpo.forEach((b) => b.addEventListener("click", async () => {
+  const pedido = corpoAtual = b.dataset.corpo;
+  marcarCorpo();
+  const novo = await carregarModelo(pedido).catch(() => null);
+  if (pedido !== corpoAtual) return; // já escolheram outro
+  if (!novo) { corpoAtual = vestido; marcarCorpo(); return; } // sem rede: fica o corpo de antes
+  modeloBase.traverse((o) => { if (o.isSkinnedMesh) o.geometry.dispose(); });
+  modeloBase = novo;
+  vestido = pedido;
+  try { localStorage.setItem("frevo-corpo", corpoAtual); } catch {}
+  for (const boneco of [principal, segundo]) {
+    const t = boneco.tempo, s = boneco.slug;
+    boneco.vestir();
+    if (s) { boneco.carregar(s, laco); boneco.tempo = t; }
+  }
+}));
+
 window.irParaTempo = (s) => { principal.tempo = s; segundo.tempo = s; principal.ultimo = segundo.ultimo = -1; tocando = false; atualizarBotao(); };
 
 // ---------- Laço ----------
