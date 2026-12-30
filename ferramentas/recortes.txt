@@ -15,7 +15,7 @@ girassol gEzzI2XKWMY 20.3 53.1 45 53 1 4 --plantar
 pontinha-de-pe feYlExiqX44 22.8 50.8 41 50.6 0.7 3
 trocadilho 7ZRry0Ogsh4 22.0 50.8 42 50.7 1 3.4
 cruzeta 6YLzata8I_Q 22.7 50.0
-chutando-de-frente okfG8f-j5bc 20.6 51.7 24 31.6 1.2 5
+chutando-de-frente okfG8f-j5bc 20.6 51.7 30.3 35.3 0.7 2.6
 passa-passa-em-cima XI4JKgAxihU 20.8 50.6 --passa-mao
 na-onda-do-passo 7Egcf38GIRs 18.5 52.8 44 52.7 3 4.6
 banho-de-mar-para-frente fKWX8SJEA80 22.2 43.1
@@ -40,4 +40,4 @@ metro-com-tubarao xb3HlV-96cA 21.0 53.3 44 53.1 --passa-mao
 tramela-de-lado-passando 1aWoy96DUxI 20.5 52.9 45 52.7 1.2 4 --passa-mao
 tramela-de-frente-passando U5R1IouRs8k 20.6 51.0 44 50.8 1.2 4 --passa-mao
 tramela-cruzada VVlyYgkMwgI 20.2 52.5 45 52.3 1.2 4
-chutando-de-lado okfG8f-j5bc 20.6 51.7 43 51.6
+chutando-de-lado okfG8f-j5bc 20.6 51.7 43 51.6 --erguer

@@ -15,7 +15,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from scipy.ndimage import median_filter
+from scipy.ndimage import gaussian_filter1d, median_filter
 from scipy.signal import savgol_filter
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -231,8 +231,42 @@ def plantar_pes(p: np.ndarray, pesos=None) -> np.ndarray:
     return p
 
 
+def erguer(p: np.ndarray, img: np.ndarray, larg: int, alt: int, fps: float) -> np.ndarray:
+    """Devolve a profundidade que a câmera única achata: um osso que aparece curto na imagem
+    está apontando para a câmera (ou para longe dela). O tamanho na imagem é confiável; o que
+    falta para o comprimento real do osso vira profundidade, com o sentido dado pela estimativa
+    original. Só age onde o encurtamento é claro (osso com menos de 90% do comprimento)."""
+    p = p.copy()
+    px = img[..., :2] * np.array([larg, alt])
+    cadeias = [[(23, 25, [27, 29, 31]), (25, 27, [29, 31])], [(24, 26, [28, 30, 32]), (26, 28, [30, 32])],
+               [(11, 13, [15, 17, 19, 21]), (13, 15, [17, 19, 21])], [(12, 14, [16, 18, 20, 22]), (14, 16, [18, 20, 22])]]
+    ossos = [o for c in cadeias for o in c]
+    real = {(a, b): float(np.median(np.linalg.norm(p[:, b] - p[:, a], axis=-1))) for a, b, _ in ossos}
+    na_img = {(a, b): np.linalg.norm(px[:, b] - px[:, a], axis=-1) for a, b, _ in ossos}
+    escala = float(np.median([real[k] / np.percentile(na_img[k], 95) for k in real]))
+    sigma = max(fps * 0.04, 1.0)
+    for a, b, filhos in ossos:
+        v = p[:, b] - p[:, a]
+        L = real[(a, b)]
+        plano = (px[:, b] - px[:, a]) * escala * np.array([1.0, -1.0])
+        comp = np.linalg.norm(plano, axis=-1)
+        f = comp / L
+        peso = np.clip((0.9 - f) / 0.2, 0, 1)
+        peso = gaussian_filter1d(peso * peso * (3 - 2 * peso), sigma)
+        sentido = np.sign(gaussian_filter1d(v[:, 2], sigma * 2))
+        sentido[sentido == 0] = 1
+        fundo = sentido * np.sqrt(np.clip(L ** 2 - comp ** 2, 0, None))
+        erguido = np.concatenate([plano, fundo[:, None]], -1)
+        novo = (1 - peso[:, None]) * v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9) * L + peso[:, None] * erguido
+        novo = gaussian_filter1d(novo, sigma * 0.75, axis=0)
+        delta = novo - v
+        for i in [b] + filhos:
+            p[:, i] += delta
+    return p
+
+
 def main(slug: str, video: str, ini: float, fim: float, *busca: float, nivelar: bool = False, plantar: bool = False, passa_mao: bool = False,
-         plantar_parado: bool = False) -> None:
+         plantar_parado: bool = False, erguer_ossos: bool = False) -> None:
     d = np.load(RAIZ / "dados" / "brutos" / f"{slug}.npz")
     fps = float(d["fps"])
     t = d["t"]
@@ -255,6 +289,8 @@ def main(slug: str, video: str, ini: float, fim: float, *busca: float, nivelar: 
     # Eixos do MediaPipe (x direita da imagem, y para baixo, z para longe da câmera
     # quando positivo) para three.js (y para cima, z para a câmera).
     p = np.stack([mundo[..., 0], -mundo[..., 1], -mundo[..., 2]], axis=-1)
+    if erguer_ossos:
+        p = erguer(p, img, larg, alt, fps)
     p = ossos_fixos(p)
     if nivelar:
         # Passo de pés plantados: gira o corpo no plano da imagem até os dois pés
@@ -422,7 +458,7 @@ def fechar_ciclo(q, sd, mao, a, b, emenda: int = 8):
 
 
 if __name__ == "__main__":
-    opcoes = {"--nivelar", "--plantar", "--passa-mao", "--plantar-parado"} & set(sys.argv)
+    opcoes = {"--nivelar", "--plantar", "--passa-mao", "--plantar-parado", "--erguer"} & set(sys.argv)
     main(sys.argv[1], sys.argv[2], *(float(a) for a in sys.argv[3:] if a not in opcoes),
          nivelar="--nivelar" in opcoes, plantar="--plantar" in opcoes, passa_mao="--passa-mao" in opcoes,
-         plantar_parado="--plantar-parado" in opcoes)
+         plantar_parado="--plantar-parado" in opcoes, erguer_ossos="--erguer" in opcoes)

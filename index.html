@@ -1227,6 +1227,7 @@ class Boneco {
     this.girar("Head", Rc);
 
     const frenteQ = new THREE.Vector3(0, 0, 1).applyQuaternion(Rq);
+    const baixoQ = new THREE.Vector3(0, -1, 0).applyQuaternion(Rq);
     const trasP = new THREE.Vector3(0, 0, -1).applyQuaternion(Rp);
     for (const [s, L] of Object.entries(LADOS)) {
       // Braço: cotovelo aponta para trás no repouso (pose em T).
@@ -1238,13 +1239,20 @@ class Boneco {
       this.girar(`${L}Hand`, this.rot(dirR(`${L}Hand`, `${L}HandMiddle1`), dirR(`${L}HandPinky1`, `${L}HandIndex1`), dedos, sub("indicador_" + s, "mindinho_" + s)));
 
       // Perna: joelho aponta para a frente no repouso.
-      const pj = this.poloMembro("perna" + s, P["quadril_" + s], P["joelho_" + s], P["tornozelo_" + s], frenteQ);
+      // Com a perna reta, o joelho aponta para a frente da bacia, levada junto com a perna
+      // (num chute para a frente, aponta para cima), e não gira sozinho.
+      const eixoPerna = sub("tornozelo_" + s, "quadril_" + s).normalize();
+      const apoioJ = frenteQ.clone().applyQuaternion(new THREE.Quaternion().setFromUnitVectors(baixoQ, eixoPerna));
+      const pj = this.poloMembro("perna" + s, P["quadril_" + s], P["joelho_" + s], P["tornozelo_" + s], apoioJ);
       const fr = new THREE.Vector3(0, 0, 1);
       this.girar(`${L}UpLeg`, this.rot(dirR(`${L}UpLeg`, `${L}Leg`), fr, sub("joelho_" + s, "quadril_" + s), pj));
       this.girar(`${L}Leg`, this.rot(dirR(`${L}Leg`, `${L}Foot`), fr, sub("tornozelo_" + s, "joelho_" + s), pj));
-      // Pé: do calcanhar para a ponta; o lado segue o quadril.
-      const esqQ = new THREE.Vector3(1, 0, 0).applyQuaternion(Rq);
-      this.girar(`${L}Foot`, this.rot(dirR(`${L}Foot`, `${L}Toe_End`), new THREE.Vector3(1, 0, 0), sub("pe_" + s, "tornozelo_" + s), esqQ));
+      // Pé: do tornozelo para a ponta; o lado é a normal do plano tornozelo, calcanhar e ponta,
+      // que acompanha a canela (o tornozelo quase não gira de lado).
+      const ponta = sub("pe_" + s, "tornozelo_" + s);
+      const ladoPe = new THREE.Vector3().crossVectors(ponta, sub("calcanhar_" + s, "tornozelo_" + s));
+      if (ladoPe.lengthSq() < 1e-8) ladoPe.set(1, 0, 0).applyQuaternion(Rq);
+      this.girar(`${L}Foot`, this.rot(dirR(`${L}Foot`, `${L}Toe_End`), new THREE.Vector3(1, 0, 0), ponta, ladoPe));
     }
 
     this.torcer();
