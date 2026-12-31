@@ -1649,8 +1649,6 @@ function rota() {
     return;
   }
   grade.hidden = true;
-  // No celular a lista fica embaixo: ao escolher um passo, a tela volta para o boneco.
-  if (atual !== id && innerWidth <= 900) scrollTo({ top: 0, behavior: "smooth" });
   atual = id;
   if (p.animacao) {
     document.body.classList.remove("sem-anim");
@@ -1667,6 +1665,14 @@ function rota() {
     terreiros[0].visible = terreiros[1].visible = false;
     mostrarSemAnimacao(p);
   }
+  irParaOTopo();
+}
+// No celular a lista fica embaixo: ao escolher um passo, a tela volta para o boneco. Sem animar:
+// no iPhone (Safari e Chrome) a rolagem suave para no meio quando a página muda de altura.
+function irParaOTopo() {
+  if (innerWidth > 900) return;
+  scrollTo(0, 0);
+  requestAnimationFrame(() => scrollTo(0, 0));
 }
 addEventListener("hashchange", rota);
 
