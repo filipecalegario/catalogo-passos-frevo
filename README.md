@@ -1,4 +1,4 @@
-# Passos do frevo
+# Frevo passo a passo
 
 Catálogo visual dos passos de frevo do Recife: uma grade com 122 passos e manejos de sombrinha, cada um com um pictograma tirado do nome, e alguns passos dançados por um boneco 3D articulado, com esqueleto visível, sombrinha, câmera livre e as fontes de cada passo.
 

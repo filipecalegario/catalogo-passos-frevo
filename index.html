@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Passos do frevo</title>
+<title>Frevo passo a passo</title>
 <meta name="description" content="Tesoura, ferrolho, dobradiça, saci-pererê: conheça os passos do frevo e veja alguns deles dançados por um boneco 3D.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="https://frevopassoapasso.recife.br/">
-<meta property="og:title" content="Passos do frevo: quantos você conhece?">
+<meta property="og:title" content="Frevo passo a passo: quantos passos você conhece?">
 <meta property="og:description" content="Tesoura, ferrolho, dobradiça, saci-pererê: conheça os passos do frevo e veja alguns deles dançados por um boneco 3D.">
-<meta property="og:image" content="https://frevopassoapasso.recife.br/assets/previa.jpg?v=3">
+<meta property="og:image" content="https://frevopassoapasso.recife.br/assets/previa.jpg?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Boneco 3D dançando frevo com sombrinha colorida, ao lado do título Passos do frevo">
+<meta property="og:image:alt" content="Boneco 3D dançando frevo com sombrinha colorida, ao lado do título Frevo passo a passo">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Catálogo de passos de frevo em grade de quadradinhos, cada um com um pictograma tirado do nome do passo e o número da fonte, como uma tabela periódica leve. Os passos com animação abrem um manequim 3D dançando, com câmera livre, sombrinha e pegadas; os outros abrem uma ficha com as fontes. Tem filtros por fonte, busca e uma faixa de créditos em destaque.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -235,7 +235,7 @@
 <section class="grade" id="grade" aria-label="Todos os passos">
   <header class="g-topo">
     <div>
-      <h1>Passos do frevo</h1>
+      <h1>Frevo <span style="white-space:nowrap">passo a passo</span></h1>
       <p id="g-resumo">Os passos de frevo do Recife, reunidos de três fontes. Os que já têm animação abrem com um boneco 3D dançando; os outros abrem a ficha. <a href="#creditos">Sobre este catálogo</a></p>
     </div>
     <div class="temas seg" role="group" aria-label="Cor da página">
@@ -1600,7 +1600,7 @@ function rota() {
   if (!id || !POR_ID[id]) {
     fecharVideo();
     grade.hidden = false;
-    document.title = "Passos do frevo";
+    document.title = "Frevo passo a passo";
     if (h === "creditos") document.getElementById("creditos").scrollIntoView();
     return;
   }
