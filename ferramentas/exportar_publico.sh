@@ -7,7 +7,7 @@ ORIGEM="$(cd "$(dirname "$0")/.." && pwd)"
 DESTINO="${1:-$ORIGEM/../catalogo-passos-frevo-publico}"
 mkdir -p "$DESTINO"
 cd "$ORIGEM"
-LISTA=(index.html README.md LICENSE LICENSE-DADOS.md .gitignore
+LISTA=(index.html CNAME README.md LICENSE LICENSE-DADOS.md .gitignore
   assets/icones.js assets/manequim.js assets/corpos-gnm.js assets/previa.jpg
   passos/*.js
   ferramentas/*.py ferramentas/recortes.txt ferramentas/exportar_publico.sh

@@ -2,7 +2,7 @@
 
 Catálogo visual dos passos de frevo do Recife: uma grade com 122 passos e manejos de sombrinha, cada um com um pictograma tirado do nome, e alguns passos dançados por um boneco 3D articulado, com esqueleto visível, sombrinha, câmera livre e as fontes de cada passo.
 
-Página: https://filipecalegario.github.io/catalogo-passos-frevo/
+Página: https://frevopassoapasso.recife.br/
 
 ## Quem fez o quê
 
@@ -26,7 +26,7 @@ A plataforma de visualização e agregação é de Filipe Calegario: a página, 
 
 ## Abrir
 
-Abrir https://filipecalegario.github.io/catalogo-passos-frevo/ ou dar dois cliques em `index.html` (abre direto do disco, sem servidor; precisa de internet para o three.js e as fontes). Arrastar gira a câmera, a roda aproxima, espaço pausa, setas andam quadro a quadro. A faixa de baixo mostra quando cada pé está no chão e serve para pular no tempo. Por padrão o boneco repete um ciclo exato do passo; "Trecho inteiro" toca os cerca de 37 segundos do vídeo. No catálogo (painel da direita), "Lado a lado" põe um segundo boneco para comparar.
+Abrir https://frevopassoapasso.recife.br/ ou dar dois cliques em `index.html` (abre direto do disco, sem servidor; precisa de internet para o three.js e as fontes). Arrastar gira a câmera, a roda aproxima, espaço pausa, setas andam quadro a quadro. A faixa de baixo mostra quando cada pé está no chão e serve para pular no tempo. Por padrão o boneco repete um ciclo exato do passo; "Trecho inteiro" toca os cerca de 37 segundos do vídeo. No catálogo (painel da direita), "Lado a lado" põe um segundo boneco para comparar.
 
 Passos prontos (46), na numeração do Frevo Online: 1 a 40 (o 6 aparece duas vezes na série) e 51 a 55. Faltam os passos 41 a 50, quase todos agachados, de joelhos ou com a mão no chão. O movimento de cada passo só é baixado quando o passo é aberto.
 
