@@ -1622,6 +1622,21 @@ document.getElementById("busca").addEventListener("input", (ev) => {
 });
 document.getElementById("jv-youtube").addEventListener("click", () => medirAcao("foi ao YouTube", { passo: POR_ID[atual].nome }));
 
+// Quem volta em outro dia: o aparelho guarda só a data da última visita, sem identificar a pessoa.
+// Só no endereço do site, e sem quebrar nada quando o navegador não deixa guardar.
+function medirVolta() {
+  if (location.hostname !== "frevopassoapasso.recife.br") return;
+  try {
+    const d = new Date(), dois = (n) => String(n).padStart(2, "0");
+    const hoje = `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}`;
+    const ultima = localStorage.getItem("ultima-visita");
+    localStorage.setItem("ultima-visita", hoje);
+    const dias = Math.round((Date.parse(hoje) - Date.parse(ultima)) / 864e5);
+    if (!(dias > 0)) return;
+    medirAcao("voltou", { depois: dias === 1 ? "no dia seguinte" : dias <= 7 ? "em até 7 dias" : dias <= 31 ? "em até 31 dias" : "depois de mais de 31 dias" });
+  } catch {}
+}
+
 // Rotas: #catalogo (ou nada) abre a grade; #passo-<id> abre o passo.
 let atual = "tesoura";
 const grade = document.getElementById("grade");
@@ -1836,6 +1851,7 @@ aplicar();
 atualizarBotao();
 montarGrade();
 rota();
+medirVolta();
 
 const proj = new THREE.Vector3();
 function porRotulo(el, b) {
