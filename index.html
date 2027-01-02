@@ -16,6 +16,8 @@
 <meta property="og:image:alt" content="Boneco 3D dançando frevo com sombrinha colorida, ao lado do título Frevo passo a passo">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Catálogo de passos de frevo em grade de quadradinhos, cada um com um pictograma tirado do nome do passo e o número da fonte, como uma tabela periódica leve. Os passos com animação abrem um manequim 3D dançando, com câmera livre, sombrinha e pegadas; os outros abrem uma ficha com as fontes. Tem filtros por fonte, busca e uma faixa de créditos em destaque.">
+<!-- Contagem de visitas sem cookies (Umami). Só conta no endereço do site; as medidas saem de medir(), mais abaixo. -->
+<script async src="https://cloud.umami.is/script.js" data-website-id="cfc47aae-c283-42f4-b824-2d7441f45051" data-domains="frevopassoapasso.recife.br" data-auto-track="false" onload="window.dispatchEvent(new Event('umami-pronto'))"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
@@ -273,7 +275,7 @@
     <p class="destaque">Este é um trabalho experimental de visualização de informação, desenvolvido por Filipe Calegario com agentes de inteligência artificial, para reunir informações sobre os passos do frevo e mostrá-las de um jeito fácil de compreender. Nasceu da paixão pelo frevo e da proximidade do Carnaval.</p>
     <div class="sobre">
       <div><h3>O que é o frevo</h3><p>Música e dança que nasceram nas ruas do Recife no fim do século XIX, com as bandas militares e os capoeiras que iam à frente delas. A dança se chama passo, e quem dança é passista. O frevo é Patrimônio Cultural do Brasil desde 2007 e, desde 2012, está na lista da UNESCO de patrimônio imaterial da humanidade.</p></div>
-      <div><h3>Como foi feito</h3><p>As listas de passos de três fontes foram reunidas numa só, e cada nome ganhou um ícone. Nos passos animados, um programa de visão computacional acompanha o corpo do passista no vídeo, quadro a quadro, e o boneco repete o movimento. Agentes de inteligência artificial ajudaram na pesquisa, no código e nos desenhos.</p></div>
+      <div><h3>Como foi feito</h3><p>As listas de passos de três fontes foram reunidas numa só, e cada nome ganhou um ícone. Nos passos animados, um programa de visão computacional acompanha o corpo do passista no vídeo, quadro a quadro, e o boneco repete o movimento. Agentes de inteligência artificial ajudaram na pesquisa, no código e nos desenhos. O site conta visitas com o <a href="https://umami.is" target="_blank" rel="noopener">Umami</a>, sem cookies.</p></div>
       <div><h3>O que vem depois</h3><p>Por enquanto, <span id="n-anim">46</span> passos dançam em 3D: os de fundo mais forte na grade. A ideia é animar outros aos poucos. Enquanto isso, a ficha de cada passo da série Frevo Online leva ao vídeo dele.</p></div>
       <div><h3>Onde aprender a dançar</h3><p>Em casa, com os vídeos do <a href="https://www.youtube.com/channel/UC0D5khEg76vvEaVGpmFKbwQ" target="_blank" rel="noopener">Frevo Online</a>. No Recife, na <a href="https://escoladefrevo.recife.pe.gov.br/" target="_blank" rel="noopener">Escola Municipal de Frevo</a>, nas oficinas do <a href="https://pacodofrevo.org.br/" target="_blank" rel="noopener">Paço do Frevo</a> e nas aulas abertas dos <a href="https://www.instagram.com/guerreirosdopasso/" target="_blank" rel="noopener">Guerreiros do Passo</a>. Confira dias e horários com cada um.</p></div>
     </div>
@@ -1482,7 +1484,7 @@ addEventListener("message", (ev) => {
 document.getElementById("no-video").addEventListener("click", (ev) => {
   if (!location.protocol.startsWith("http") || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
   ev.preventDefault();
-  if (janelaVideo.hidden) abrirVideo(POR_ID[atual]); else fecharVideo();
+  if (janelaVideo.hidden) { abrirVideo(POR_ID[atual]); medirAcao("abriu o vídeo", { passo: POR_ID[atual].nome }); } else fecharVideo();
 });
 document.getElementById("jv-fechar").addEventListener("click", () => fecharVideo(true));
 addEventListener("keydown", (ev) => { if (ev.key === "Escape") fecharVideo(true); });
@@ -1591,12 +1593,42 @@ document.querySelectorAll(".filtros button").forEach((b) => b.addEventListener("
 }));
 document.getElementById("busca").addEventListener("input", montarGrade);
 
+// Medidas de visita: cada passo aberto conta como uma página (/passo/tesoura), porque o site é
+// uma página só. Se o Umami não carregar (bloqueador, sem internet), nada acontece.
+const medidas = [];
+let paginaMedida = null;
+function medir(...args) {
+  medidas.push(args);
+  if (window.umami) for (const m of medidas.splice(0)) window.umami.track(...m);
+  else if (medidas.length > 30) medidas.shift();
+}
+addEventListener("umami-pronto", () => { for (const m of medidas.splice(0)) window.umami?.track(...m); });
+function medirPagina(id) {
+  const pagina = id ? `/passo/${id}` : "/";
+  if (pagina === paginaMedida) return;
+  // A primeira página leva a origem da visita (utm_source e afins); as outras, a página anterior.
+  const anterior = paginaMedida, url = anterior ? pagina : pagina + location.search;
+  const title = id ? POR_ID[id].nome : "Catálogo";
+  paginaMedida = pagina;
+  medir((d) => ({ ...d, url, title, referrer: anterior ?? d.referrer }));
+}
+const medirAcao = (name, data) => { const url = paginaMedida; medir((d) => ({ ...d, url, referrer: "", name, data })); };
+let esperaBusca;
+document.getElementById("busca").addEventListener("input", (ev) => {
+  clearTimeout(esperaBusca);
+  const termo = ev.target.value.trim().toLowerCase().slice(0, 40);
+  if (termo.length < 3) return;
+  esperaBusca = setTimeout(() => medirAcao("busca", { termo, achou: document.querySelectorAll("#grupos .ladrilho").length }), 1500);
+});
+document.getElementById("jv-youtube").addEventListener("click", () => medirAcao("foi ao YouTube", { passo: POR_ID[atual].nome }));
+
 // Rotas: #catalogo (ou nada) abre a grade; #passo-<id> abre o passo.
 let atual = "tesoura";
 const grade = document.getElementById("grade");
 function rota() {
   const h = location.hash.slice(1);
   const id = h.startsWith("passo-") ? h.slice(6) : null;
+  medirPagina(POR_ID[id] ? id : null);
   if (!id || !POR_ID[id]) {
     fecharVideo();
     grade.hidden = false;
